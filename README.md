@@ -67,7 +67,8 @@ Recent versions of Chrome block userscripts by default until you flip one settin
 3. Under **Hosted Ruleset URL (Optional)**, paste your program's `.json` link.
 4. Click **↻ Sync Now** (you should see a green message confirming the rules loaded).
 5. Check the box for **Automatically check this URL for updates once per session / 24 hours**.
-6. Click **Save Ruleset**—the dashboard will immediately scan and display your modified badges.
+7. Click **Save Ruleset**—the dashboard will immediately scan and display your modified badges.
+<img width="420" height="330" alt="image" src="https://github.com/user-attachments/assets/7cf5c3bf-6d41-4bf8-95fd-900d6bd75797" />
 
 *(Alternatively, if someone sent you a `.json` file or text directly, paste the text into the box or click **📂 Load .json** to upload the file, then click **Save Ruleset**.)*
 
