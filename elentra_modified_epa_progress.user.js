@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Elentra Modified EPA Progress Tracker (Royal College CBD)
+// @name         Elentra Modified EPA Tracker (EMET)
 // @namespace    https://elentra.com/
-// @version      2.3.6
+// @version      1.0.0
 // @updateURL    https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra_modified_epa_progress.user.js
 // @downloadURL  https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra_modified_epa_progress.user.js
 // @description  Displays program-specific modified Royal College EPA completion criteria inside Elentra's CBME Learner Dashboard popover and as color-coded badges next to X/Y (Chrome & Firefox).
@@ -1415,7 +1415,7 @@
             }
             return { metrics, sections: mergedSections, fromCache: false };
         } catch (err) {
-            console.warn('[EMEP v2.3.6] Report fetch failed:', err);
+            console.warn('[EMEP v1.0.0] Report fetch failed:', err);
             return { metrics: [], sections: {} };
         }
     }
@@ -1826,7 +1826,7 @@
         backdrop.innerHTML = `
             <div class="emep-modal" role="dialog" aria-modal="true" aria-label="Program Modified EPA Rules">
                 <div class="emep-modal-header">
-                    <span>Program Modified EPA Rules (v2.3.6)</span>
+                    <span>Program Modified EPA Rules (v1.0.0)</span>
                     <button type="button" class="emep-btn" id="emep-close-x">✕</button>
                 </div>
                 <div class="emep-modal-tabs">
@@ -2812,7 +2812,7 @@
                 }
             }
         } catch (err) {
-            console.warn('[EMEP v2.3.6] Hosted ruleset auto-sync failed:', err);
+            console.warn('[EMEP v1.0.0] Hosted ruleset auto-sync failed:', err);
         }
     }
 
