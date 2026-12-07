@@ -2235,7 +2235,7 @@
                     <div style="font-weight:600;font-size:12px;color:#334155;margin-bottom:6px;">Hosted Ruleset URL (Optional)</div>
                     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                         <input type="url" id="emep-remote-url-input" class="emep-input" style="flex:1;min-width:220px;"
-                            value="${escapeHtml(workingRemoteUrl)}" placeholder="https://raw.githubusercontent.com/.../rules.json">
+                            value="${escapeHtml(workingRemoteUrl)}" placeholder="https://.../epa-rules.json">
                         <button type="button" class="emep-btn" id="emep-sync-now-btn">↻ Sync Now</button>
                     </div>
                     <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:#475569;cursor:pointer;">
