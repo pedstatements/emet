@@ -5,59 +5,62 @@ A cross-browser userscript (Chrome & Firefox) that overlays your residency progr
 ## Features
 
 * **Main-page progress badges**: Shows modified entrusted assessments and Contextual Variable (CV) criteria next to Elentra's `X/Y` badge (`X/Y assmt · A/B CV`), color-coded **Red** (0 met), **Blue** (partial), **Green** (all met), or **Grey** (not yet scanned).
-
 * **Stage completion summaries**: Displays a `Modified: X/Y met` pill in each stage header.
-
 * **Popover breakdown**: Clicking any EPA opens a **Program Modified** summary at the top of the popover showing met (`✅`), unmet (`❌`), waived (`🚫 Removed`), and `Variety (X / 3+)` requirements, plus program notes (such as ITER alternatives).
-
 * **Split EPA support**: Automatically handles multi-part EPAs (Part A / Part B / Part C), combining them on the main dashboard while showing each part separately in the popover.
-
 * **Automatic & on-demand scanning**: Scans configured EPAs once per browser session (or every 24 hours), caches results per resident, and only re-fetches changed EPAs on refresh.
-
 * **Hosted ruleset sync**: Connects to a hosted `.json` URL so program rule updates roll out automatically.
 
-## Installation (for Reviewers)
+## Installation (Step-by-Step for First-Time Users)
 
 ### Step 1: Install Tampermonkey
 
-* **Chrome / Edge**: Install [Tampermonkey](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo) from the Chrome Web Store.
+Tampermonkey is a free browser add-on that lets your browser run this helper script on Elentra.
 
-  > **Chrome Note**: If scripts don't run after installing Tampermonkey, open `chrome://extensions`, click **Details** on Tampermonkey, and enable **Allow User Scripts** (or toggle **Developer mode** on in the top-right of `chrome://extensions`), then refresh Elentra.
+**On Google Chrome (or Microsoft Edge):**
+1. Open the [Tampermonkey Chrome Web Store page](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo).
+2. Click the blue **Add to Chrome** button in the top-right.
+3. In the pop-up window that appears, click **Add extension**.
+4. You may see a Tampermonkey "Welcome" tab open—you can close that tab.
 
-* **Firefox**: Install [Tampermonkey](https://addons.mozilla.org/en-US/firefox/addon/tampermonkey/) from Firefox Add-ons.
+**On Mozilla Firefox:**
+1. Open the [Tampermonkey Firefox Add-ons page](https://addons.mozilla.org/en-US/firefox/addon/tampermonkey/).
+2. Click **Add to Firefox**, then click **Add** in the pop-up prompt. *(Firefox users can skip Step 2 and go straight to Step 3.)*
 
-### Step 2: Install the Userscript (1-Click)
+### Step 2: Allow User Scripts in Chrome (Required Once)
 
-1. Open the raw script link below in your browser:
+Recent versions of Chrome block userscripts by default until you flip one setting on Tampermonkey:
+
+1. In the top-right corner of Chrome (next to the address bar), click the **puzzle-piece icon** (Extensions), then click **Manage Extensions** at the bottom of the menu.
+   *(Alternatively, type `chrome://extensions` into Chrome's address bar and press **Enter**.)*
+2. Find the **Tampermonkey** card and click **Details**.
+3. Scroll down until you see **Allow User Scripts** and click the toggle switch so it turns **blue (ON)**.
+   * *If you don't see "Allow User Scripts"*: Go back one screen to the main Extensions page and turn on **Developer mode** using the toggle switch in the top-right corner.
+
+### Step 3: Add the Elentra Tracker Script (1-Click)
+
+1. Click (or copy and paste into your browser's address bar) this link:
    `https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra-modified-epa-progress.user.js`
+2. A Tampermonkey installation tab will open automatically showing the script details.
+3. Click the **Install** button (near the top-left of the page). The tab will close when done.
 
-2. Tampermonkey will automatically open an installation screen—click **Install**.
+### Step 4: Connect Your Program's Ruleset
 
-### Step 3: Connect Your Program's Ruleset
-
-1. Open any resident's CBME Learner Dashboard in Elentra (`.../assessments/learner/cbme?proxy_id=...`).
-
-2. Click **⚙️ EPA Rules** in the bottom-right corner.
-
-3. Under **Hosted Ruleset URL (Optional)**, paste your program's `.json` link (for UBC Pediatrics, use):
+1. Open any resident's CBME Learner Dashboard in Elentra (`.../assessments/learner/cbme?proxy_id=...`) and refresh the page if it was already open.
+2. Click **⚙️ EPA Rules** in the bottom-right corner of the screen.
+3. Under **Hosted Ruleset URL (Optional)**, paste your program's `.json` link (for **UBC Pediatrics**, use):
    `https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra-epa-rules-course-270.json`
-
-4. Click **↻ Sync Now**.
-
-5. Check **Automatically check this URL for updates once per session / 24 hours**.
-
+4. Click **↻ Sync Now** (you should see a green message confirming the rules loaded).
+5. Check the box for **Automatically check this URL for updates once per session / 24 hours**.
 6. Click **Save Ruleset**—the dashboard will immediately scan and display your modified badges.
 
-*(Alternatively, you can paste a provided JSON ruleset directly into the text box or click **📂 Load .json** to upload a local file.)*
+*(Alternatively, if someone sent you a `.json` file or text directly, paste the text into the box or click **📂 Load .json** to upload the file, then click **Save Ruleset**.)*
 
 ## Using the Dashboard
 
 * **Automatic scanning**: The first time you open a resident in a browser session (or after 24 hours), configured EPAs scan automatically in the background.
-
 * **Manual refresh**: Click **↻ Scan EPAs** in the bottom-right corner to check any new or changed EPAs (**Shift+Click** to force a full rescan of all EPAs).
-
 * **Stale indicator (`*`)**: An asterisk on a badge means Elentra's assessment count changed since your last scan—click **↻ Scan EPAs** or click the badge to refresh.
-
 * **Built-in help**: Click **📖 Guide** in the bottom-right corner anytime for a Quick Guide and Detailed Guide.
 
 ## Using This With Other Royal College Specialties or Institutions
@@ -67,9 +70,7 @@ This script works on any Royal College CBD Elentra instance (`*.elentra.cloud`, 
 To build a ruleset for another program:
 
 1. Open **⚙️ EPA Rules** → **Visual Editor (Developer)** (confirm the one-time prompt).
-
 2. Click **↻ Capture All CVs** to pull standard requirements from Elentra, customize your numbers/waivers/`Variety` rules, and optionally enable `/cbme/report` variables (such as *Assessor Role*).
-
 3. Click **Save Ruleset**, then switch to **Import / Export Ruleset** and click **⬇ Download .json** to host or share your program's file.
 
 ## Privacy
