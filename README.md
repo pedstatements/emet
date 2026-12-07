@@ -4,12 +4,12 @@ A cross-browser userscript (Chrome & Firefox) that overlays your residency progr
 
 ## Features
 
-* **Main-page progress badges**: Shows modified entrusted assessments and Contextual Variable (CV) criteria next to Elentra's `X/Y` badge (`X/Y assmt · A/B CV`), color-coded **Red** (0 met), **Blue** (partial), **Green** (all met), or **Grey** (not yet scanned).
-* **Stage completion summaries**: Displays a `Modified: X/Y met` pill in each stage header.
-* **Popover breakdown**: Clicking any EPA opens a **Program Modified** summary at the top of the popover showing met (`✅`), unmet (`❌`), waived (`🚫 Removed`), and `Variety (X / 3+)` requirements, plus program notes (such as ITER alternatives).
-* **Split EPA support**: Automatically handles multi-part EPAs (Part A / Part B / Part C), combining them on the main dashboard while showing each part separately in the popover.
-* **Automatic & on-demand scanning**: Scans configured EPAs once per browser session (or every 24 hours), caches results per resident, and only re-fetches changed EPAs on refresh.
-* **Hosted ruleset sync**: Connects to a hosted `.json` URL so program rule updates roll out automatically.
+- **Main-page progress badges**: Shows modified entrusted assessments and Contextual Variable (CV) criteria next to Elentra's `X/Y` badge (`X/Y assmt · A/B CV`), color-coded **Red** (0 met), **Blue** (partial), **Green** (all met), or **Grey** (not yet scanned).
+- **Stage completion summaries**: Displays a `Modified: X/Y met` pill in each stage header.
+- **Popover breakdown**: Clicking any EPA opens a **Program Modified** summary at the top of the popover showing met (`✅`), unmet (`❌`), waived (`🚫 Removed`), and `Variety (X / 3+)` requirements, plus program notes (such as ITER alternatives).
+- **Split EPA support**: Automatically handles multi-part EPAs (Part A / Part B / Part C), combining them on the main dashboard while showing each part separately in the popover.
+- **Automatic & on-demand scanning**: Scans configured EPAs once per browser session (or every 24 hours), caches results per resident, and only re-fetches changed EPAs on refresh.
+- **Hosted ruleset sync**: Connects to a hosted `.json` URL so program rule updates roll out automatically.
 
 ## Installation (Step-by-Step for First-Time Users)
 
@@ -35,7 +35,7 @@ Recent versions of Chrome block userscripts by default until you flip one settin
    *(Alternatively, type `chrome://extensions` into Chrome's address bar and press **Enter**.)*
 2. Find the **Tampermonkey** card and click **Details**.
 3. Scroll down until you see **Allow User Scripts** and click the toggle switch so it turns **blue (ON)**.
-   * *If you don't see "Allow User Scripts"*: Go back one screen to the main Extensions page and turn on **Developer mode** using the toggle switch in the top-right corner.
+   - *If you don't see "Allow User Scripts"*: Go back one screen to the main Extensions page and turn on **Developer mode** using the toggle switch in the top-right corner.
 
 ### Step 3: Add the Elentra Tracker Script (1-Click)
 
@@ -43,6 +43,7 @@ Recent versions of Chrome block userscripts by default until you flip one settin
    [https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra_modified_epa_progress.user.js](https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra_modified_epa_progress.user.js)
 2. A Tampermonkey installation tab will open automatically showing the script details.
 3. Click the **Install** button (near the top-left of the page). The tab will close when done.
+   - *If the link opens as plain text instead*: Click the **Tampermonkey** extension icon in your browser toolbar → **Dashboard** → **Utilities** tab → paste the link under **Install from URL** → **Install**.
 
 ### Step 4: Connect Your Program's Ruleset
 
@@ -57,10 +58,10 @@ Recent versions of Chrome block userscripts by default until you flip one settin
 
 ## Using the Dashboard
 
-* **Automatic scanning**: The first time you open a resident in a browser session (or after 24 hours), configured EPAs scan automatically in the background.
-* **Manual refresh**: Click **↻ Scan EPAs** in the bottom-right corner to check any new or changed EPAs (**Shift+Click** to force a full rescan of all EPAs).
-* **Stale indicator (`*`)**: An asterisk on a badge means Elentra's assessment count changed since your last scan—click **↻ Scan EPAs** or click the badge to refresh.
-* **Built-in help**: Click **📖 Guide** in the bottom-right corner anytime for a Quick Guide and Detailed Guide.
+- **Automatic scanning**: The first time you open a resident in a browser session (or after 24 hours), configured EPAs scan automatically in the background.
+- **Manual refresh**: Click **↻ Scan EPAs** in the bottom-right corner to check any new or changed EPAs (**Shift+Click** to force a full rescan of all EPAs).
+- **Stale indicator (`*`)**: An asterisk on a badge means Elentra's assessment count changed since your last scan—click **↻ Scan EPAs** or click the badge to refresh.
+- **Built-in help**: Click **📖 Guide** in the bottom-right corner anytime for a Quick Guide and Detailed Guide.
 
 ## Using This With Other Royal College Specialties or Institutions
 
