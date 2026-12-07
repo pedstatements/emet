@@ -40,7 +40,7 @@ Recent versions of Chrome block userscripts by default until you flip one settin
 ### Step 3: Add the Elentra Tracker Script (1-Click)
 
 1. Click (or copy and paste into your browser's address bar) this link:
-   `https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra-modified-epa-progress.user.js`
+   [https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra-modified-epa-progress.user.js](https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra-modified-epa-progress.user.js)
 2. A Tampermonkey installation tab will open automatically showing the script details.
 3. Click the **Install** button (near the top-left of the page). The tab will close when done.
 
@@ -48,8 +48,7 @@ Recent versions of Chrome block userscripts by default until you flip one settin
 
 1. Open any resident's CBME Learner Dashboard in Elentra (`.../assessments/learner/cbme?proxy_id=...`) and refresh the page if it was already open.
 2. Click **⚙️ EPA Rules** in the bottom-right corner of the screen.
-3. Under **Hosted Ruleset URL (Optional)**, paste your program's `.json` link (for **UBC Pediatrics**, use):
-   `https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra-epa-rules-course-270.json`
+3. Under **Hosted Ruleset URL (Optional)**, paste your program's `.json` link.
 4. Click **↻ Sync Now** (you should see a green message confirming the rules loaded).
 5. Check the box for **Automatically check this URL for updates once per session / 24 hours**.
 6. Click **Save Ruleset**—the dashboard will immediately scan and display your modified badges.
