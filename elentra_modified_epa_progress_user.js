@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Elentra Modified EPA Progress Tracker (Royal College CBD)
 // @namespace    https://elentra.com/
-// @version      2.3.1
+// @version      2.3.4
 // @updateURL    https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra-modified-epa-progress.user.js
 // @downloadURL  https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra-modified-epa-progress.user.js
 // @description  Displays program-specific modified Royal College EPA completion criteria inside Elentra's CBME Learner Dashboard popover and as color-coded badges next to X/Y (Chrome & Firefox).
@@ -14,7 +14,9 @@
 // @grant        GM_registerMenuCommand
 // @grant        GM_xmlhttpRequest
 // @grant        unsafeWindow
-// @connect      *
+// @connect      raw.githubusercontent.com
+// @connect      gist.githubusercontent.com
+// @connect      github.com
 // @run-at       document-idle
 // ==/UserScript==
 
@@ -1360,7 +1362,7 @@
 
             return { metrics, sections: mergedSections };
         } catch (err) {
-            console.warn('[EMEP v2.3.1] Report fetch failed:', err);
+            console.warn('[EMEP v2.3.4] Report fetch failed:', err);
             return { metrics: [], sections: {} };
         }
     }
@@ -1740,8 +1742,26 @@
         if (document.getElementById('emep-modal-backdrop')) return;
 
         let workingRules = structuredClone(programRules);
+        const initialRulesSnapshot = JSON.stringify(sortRulesObject(programRules));
         let workingRemoteUrl = remoteRulesetUrl || '';
         let workingRemoteAuto = Boolean(remoteAutoSync);
+        let syncedFromRemote = false;
+
+        function disconnectHostedRuleset(reasonText) {
+            syncedFromRemote = false;
+            if (!workingRemoteUrl && !workingRemoteAuto) return;
+            workingRemoteUrl = '';
+            workingRemoteAuto = false;
+            const urlInput = document.getElementById('emep-remote-url-input');
+            const autoChk = document.getElementById('emep-remote-auto-chk');
+            const remoteStatus = document.getElementById('emep-remote-status');
+            if (urlInput) urlInput.value = '';
+            if (autoChk) autoChk.checked = false;
+            if (remoteStatus && reasonText) {
+                remoteStatus.style.color = '#92400e';
+                remoteStatus.textContent = reasonText;
+            }
+        }
         const allCodes = getAllPageEpaCodes();
         let selectedCode = storageGet(LAST_EPA_STORAGE_KEY, null);
         let activeTab = 'json';
@@ -1753,7 +1773,7 @@
         backdrop.innerHTML = `
             <div class="emep-modal" role="dialog" aria-modal="true" aria-label="Program Modified EPA Rules">
                 <div class="emep-modal-header">
-                    <span>Program Modified EPA Rules (v2.3.1)</span>
+                    <span>Program Modified EPA Rules (v2.3.4)</span>
                     <button type="button" class="emep-btn" id="emep-close-x">✕</button>
                 </div>
                 <div class="emep-modal-tabs">
@@ -2129,6 +2149,9 @@
             const notesEl = document.getElementById('emep-epa-notes');
             if (notesEl) rule.notes = notesEl.value;
 
+            if (JSON.stringify(sortRulesObject(workingRules)) !== initialRulesSnapshot) {
+                disconnectHostedRuleset('Disconnected from hosted ruleset (manual edit detected).');
+            }
             const rows = modalBody.querySelectorAll('#emep-cv-tbody tr');
             if (rows.length > 0 || document.getElementById('emep-cv-tbody')) {
                 const prevSubs = rule.subrequirements || [];
@@ -2176,6 +2199,9 @@
             const remoteStatus = document.getElementById('emep-remote-status');
             ta.value = JSON.stringify(sortRulesObject(workingRules), null, 2);
 
+            ta.addEventListener('input', () => {
+                disconnectHostedRuleset('Disconnected from hosted ruleset (manual edit detected).');
+            });
             urlInput.addEventListener('input', () => { workingRemoteUrl = urlInput.value.trim(); });
             autoChk.addEventListener('change', () => { workingRemoteAuto = autoChk.checked; });
 
@@ -2195,6 +2221,7 @@
                 try {
                     const fetched = await fetchHostedRuleset(url);
                     workingRules = fetched;
+                    syncedFromRemote = true;
                     ta.value = JSON.stringify(workingRules, null, 2);
                     errEl.textContent = '';
                     remoteStatus.style.color = '#166534';
@@ -2247,6 +2274,7 @@
                     try {
                         const parsed = JSON.parse(String(reader.result || ''));
                         workingRules = sortRulesObject(parsed);
+                        disconnectHostedRuleset('Disconnected from hosted ruleset (local file loaded).');
                         ta.value = JSON.stringify(workingRules, null, 2);
                         errEl.style.color = '#166534';
                         errEl.textContent = `Loaded "${file.name}". Click "Save Ruleset" to apply.`;
@@ -2346,11 +2374,13 @@
                         <li>Select the variable from the dropdown (e.g., <code>Assessor Role: faculty supervisor</code>) and click <strong>+ Add Variable</strong>, then set its <strong>Min #</strong>.</li>
                     </ol>
 
-                    <h5 style="margin:12px 0 4px 0;color:#0f172a;">Step 6: Split EPAs (A / B / C), Notes &amp; Sharing</h5>
+                    <h5 style="margin:12px 0 4px 0;color:#0f172a;">Step 6: Split EPAs (A / B / C), Notes, Saving &amp; Hosting</h5>
                     <ul style="margin:0;padding:0 0 0 18px;">
                         <li><strong>Split EPAs</strong>: EPAs with multiple parts (e.g., <code>F1A</code>/<code>F1B</code> or <code>C2A</code>/<code>C2B</code>) are configured as separate pills and automatically combined into one badge on the main dashboard.</li>
                         <li><strong>Program Notes</strong>: Add alternative completion notes (e.g., <em>"Alternative: Rotation ITERs or simulation"</em>) in the notes field; they appear in both the popover and the main-page badge tooltip.</li>
-                        <li><strong>Save &amp; Share</strong>: Click <strong>Save Ruleset</strong> (rules are automatically sorted in stage order). Switch to <strong>Import / Export Ruleset</strong> and click <strong>📋 Copy Ruleset</strong> to distribute the JSON to colleagues.</li>
+                        <li><strong>Save &amp; Auto-Scan</strong>: Click <strong>Save Ruleset</strong> (rules are automatically sorted in stage order and immediately trigger a fresh scan of the current dashboard). <strong>Clear All Rules</strong> asks for confirmation before clearing.</li>
+                        <li><strong>Hosted Ruleset Auto-Disconnect</strong>: If you manually edit or clear rules, any linked <strong>Hosted Ruleset URL</strong> is automatically disconnected so your local changes won't be overwritten by auto-sync.</li>
+                        <li><strong>Share or Host</strong>: On the <strong>Import / Export Ruleset</strong> tab, click <strong>📋 Copy</strong> or <strong>⬇ Download .json</strong> to share the file directly, or host the <code>.json</code> file on GitHub Raw so colleagues can link it via <strong>Hosted Ruleset URL</strong> for automatic updates.</li>
                     </ul>
                 </div>
             `;
@@ -2396,6 +2426,7 @@
         document.getElementById('emep-reset-btn').addEventListener('click', () => {
             if (!window.confirm('Clear all modified EPA rules for this program?')) return;
             workingRules = structuredClone(DEFAULT_PROGRAM_RULES);
+            disconnectHostedRuleset('Disconnected from hosted ruleset (rules cleared).');
             if (activeTab === 'visual') {
                 if (devConfirmed) renderVisualTab();
                 else renderDevWarning();
@@ -2421,6 +2452,10 @@
             }
 
             programRules = sortRulesObject(workingRules);
+            if (!syncedFromRemote && JSON.stringify(programRules) !== initialRulesSnapshot) {
+                workingRemoteUrl = '';
+                workingRemoteAuto = false;
+            }
             remoteRulesetUrl = workingRemoteUrl;
             remoteAutoSync = workingRemoteAuto;
             storageSet(RULES_STORAGE_KEY, programRules);
@@ -2471,17 +2506,18 @@
                 <h4 style="margin:0 0 6px 0;color:#0b5ed7;">1. Importing Your Program's Ruleset (One-Time Setup)</h4>
                 <ol style="margin:0 0 14px 18px;padding:0;">
                     <li>Click <strong>⚙️ EPA Rules</strong> in the bottom-right corner.</li>
-                    <li>Paste the provided JSON ruleset into the <strong>Import / Export Ruleset</strong> box.</li>
-                    <li>Click <strong>Save Ruleset</strong>. Your rules are saved in your browser for all residents.</li>
+                    <li><strong>Hosted URL (Recommended if provided)</strong>: Paste your program's <code>.json</code> link into <strong>Hosted Ruleset URL</strong>, click <strong>↻ Sync Now</strong>, and check <strong>Automatically check this URL for updates once per session / 24 hours</strong>.</li>
+                    <li><strong>Or Manual Import</strong>: Paste the provided JSON into the text box (or click <strong>📂 Load .json</strong>).</li>
+                    <li>Click <strong>Save Ruleset</strong>—your rules are saved for all residents in this program and the page scans automatically.</li>
                 </ol>
 
                 <h4 style="margin:0 0 6px 0;color:#0b5ed7;">2. Reviewing a Resident's EPAs</h4>
                 <ul style="margin:0 0 14px 18px;padding:0;">
-                    <li>Click <strong>↻ Scan EPAs</strong> to evaluate all configured EPAs for the current learner in the background.</li>
-                    <li>Click any EPA's <strong>X/Y</strong> link (or its adjacent modified badge) to open the popover and view the <strong>Program Modified</strong> breakdown at the top.</li>
+                    <li>The dashboard auto-scans once per browser session (or after 24 hours). Click <strong>↻ Scan EPAs</strong> anytime to refresh new/changed EPAs, or <strong>Shift+Click</strong> to force a full rescan.</li>
+                    <li>Each stage header shows a <strong>Modified: X/Y met</strong> summary pill, and clicking any EPA's <strong>X/Y</strong> link or badge opens the <strong>Program Modified</strong> breakdown.</li>
                 </ul>
 
-                <h4 style="margin:0 0 6px 0;color:#0b5ed7;">3. Main-Page Badge Colors</h4>
+                <h4 style="margin:0 0 6px 0;color:#0b5ed7;">3. Main-Page Badge &amp; Stage Colors</h4>
                 <ul style="margin:0 0 14px 18px;padding:0;list-style:none;">
                     <li style="margin-bottom:4px;"><span class="emep-inline-badge emep-status-red" style="margin-left:0;cursor:default;">0/5 assmt · 0/3 CV</span> — No modified assessments or CV criteria met yet.</li>
                     <li style="margin-bottom:4px;"><span class="emep-inline-badge emep-status-blue" style="margin-left:0;cursor:default;">4/5 assmt · 2/3 CV</span> — In progress (some criteria met, not all).</li>
@@ -2511,11 +2547,12 @@
 
                 <h4 style="margin:0 0 6px 0;color:#0b5ed7;">1. Importing &amp; Storing Your Program Ruleset</h4>
                 <ol style="margin:0 0 12px 18px;padding:0;">
-                    <li>Open any resident's CBME Learner Dashboard (<code>.../assessments/learner/cbme?proxy_id=...</code>).</li>
-                    <li>Click <strong>⚙️ EPA Rules</strong> in the bottom-right floating bar.</li>
-                    <li>Paste the JSON ruleset provided by your program into <strong>Import / Export Ruleset</strong> (or click <strong>📂 Load .json</strong> to select a downloaded <code>.json</code> file) and click <strong>Save Ruleset</strong>.</li>
-                    <li><strong>Per-program storage</strong>: Rules are saved locally in your browser per Elentra site and program/course, so you only need to paste the ruleset once per program—it automatically applies to every resident you open.</li>
-                    <li><strong>Updating later</strong>: If your program sends an updated JSON ruleset, open <strong>⚙️ EPA Rules</strong>, replace the text with the new JSON, and click <strong>Save Ruleset</strong>.</li>
+                    <li>Open any resident's CBME Learner Dashboard (<code>.../assessments/learner/cbme?proxy_id=...</code>) and click <strong>⚙️ EPA Rules</strong> in the bottom-right floating bar.</li>
+                    <li><strong>Option A — Hosted Ruleset URL (Recommended for automatic updates)</strong>: Paste your program's provided <code>.json</code> URL (e.g., a GitHub Raw link) into <strong>Hosted Ruleset URL (Optional)</strong>, click <strong>↻ Sync Now</strong> to load it, and check <strong>Automatically check this URL for updates once per session / 24 hours</strong>.</li>
+                    <li><strong>Option B — Copy/Paste or File Upload</strong>: Paste the JSON text directly into the box, or click <strong>📂 Load .json</strong> to select a downloaded <code>.json</code> file.</li>
+                    <li>Click <strong>Save Ruleset</strong>. The script immediately runs a fresh scan of the current dashboard so badges populate right away.</li>
+                    <li><strong>Per-program storage</strong>: Rules are saved locally in your browser per Elentra site and program/course (and update automatically if you switch programs in Elentra's course picker).</li>
+                    <li><strong>Updating later</strong>: If you enabled Hosted Ruleset auto-sync, updates roll out automatically once per session / 24 hours. Otherwise, open <strong>⚙️ EPA Rules</strong>, paste/load the new JSON (or click <strong>↻ Sync Now</strong>), and click <strong>Save Ruleset</strong>.</li>
                 </ol>
 
                 <h4 style="margin:0 0 6px 0;color:#0b5ed7;">2. How Scanning Works (Auto-Scan vs. Manual Scan)</h4>
@@ -2720,7 +2757,7 @@
                 }
             }
         } catch (err) {
-            console.warn('[EMEP v2.3.1] Hosted ruleset auto-sync failed:', err);
+            console.warn('[EMEP v2.3.4] Hosted ruleset auto-sync failed:', err);
         }
     }
 
