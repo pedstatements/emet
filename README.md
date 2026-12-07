@@ -40,7 +40,7 @@ Recent versions of Chrome block userscripts by default until you flip one settin
 ### Step 3: Add the Elentra Tracker Script (1-Click)
 
 1. Click (or copy and paste into your browser's address bar) this link:
-   [raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra_modified_epa_progress_user.js](raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra_modified_epa_progress_user.js)
+   [https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra_modified_epa_progress_user.js](https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra_modified_epa_progress_user.js)
 2. A Tampermonkey installation tab will open automatically showing the script details.
 3. Click the **Install** button (near the top-left of the page). The tab will close when done.
 
