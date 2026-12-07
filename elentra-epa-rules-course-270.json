@@ -1,0 +1,1489 @@
+{
+  "D1": {
+    "label": "D1",
+    "totalRequired": 4,
+    "minAssessors": 1,
+    "notes": "Alternative: ITERs for TTD Rotations (CTU, Community Peds and ER)",
+    "subrequirements": [
+      {
+        "label": "Age",
+        "match": "Age",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "adolescent",
+        "match": "adolescent",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "faculty supervisor",
+        "match": "faculty supervisor",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 2
+      },
+      {
+        "label": "complete encounter (history, physical, presentation)",
+        "match": "complete encounter \\(history, physical, presentation\\)",
+        "mode": "number",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "preschool",
+        "match": "preschool",
+        "mode": "waived",
+        "required": 0,
+        "standardRequired": 0
+      },
+      {
+        "label": "school age",
+        "match": "school age",
+        "mode": "waived",
+        "required": 0,
+        "standardRequired": 0
+      },
+      {
+        "label": "Group: Age",
+        "match": "Group: Age",
+        "mode": "waived",
+        "required": 3,
+        "standardRequired": 3
+      },
+      {
+        "label": "Group: D1 preschool or school age",
+        "match": "Group: D1 preschool or school age",
+        "mode": "waived",
+        "required": 2,
+        "standardRequired": 2
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "D2": {
+    "label": "D2",
+    "totalRequired": 6,
+    "minAssessors": 1,
+    "notes": "Alternative: Orientation Block - Writing Orders Quiz/Worksheet",
+    "subrequirements": [
+      {
+        "label": "Age",
+        "match": "Age",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "faculty supervisor",
+        "match": "faculty supervisor",
+        "mode": "waived",
+        "required": 3,
+        "standardRequired": 3
+      },
+      {
+        "label": "medication/prescription",
+        "match": "medication/prescription",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "intravenous fluids",
+        "match": "intravenous fluids",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "diet/nutrition",
+        "match": "diet/nutrition",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "adolescent",
+        "match": "adolescent",
+        "mode": "waived",
+        "required": 0,
+        "standardRequired": 0
+      },
+      {
+        "label": "preschool",
+        "match": "preschool",
+        "mode": "waived",
+        "required": 0,
+        "standardRequired": 0
+      },
+      {
+        "label": "school age",
+        "match": "school age",
+        "mode": "waived",
+        "required": 0,
+        "standardRequired": 0
+      },
+      {
+        "label": "Group: Age",
+        "match": "Group: Age",
+        "mode": "waived",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "Group: Order Type",
+        "match": "Group: Order Type",
+        "mode": "waived",
+        "required": 3,
+        "standardRequired": 3
+      },
+      {
+        "label": "Group: child and adolescent",
+        "match": "Group: child and adolescent",
+        "mode": "waived",
+        "required": 3,
+        "standardRequired": 3
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "F1": {
+    "label": "F1",
+    "totalRequired": 5,
+    "minAssessors": 3,
+    "notes": "Alternative: PALS course completion counts as 1x simulation",
+    "subrequirements": [
+      {
+        "label": "Age",
+        "match": "Age",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "Clinical Presentation",
+        "match": "Clinical Presentation",
+        "mode": "waived",
+        "required": 3,
+        "standardRequired": 3
+      },
+      {
+        "label": "Clinical Setting",
+        "match": "Clinical Setting",
+        "mode": "number",
+        "required": 3,
+        "standardRequired": 3
+      },
+      {
+        "label": "neonate",
+        "match": "neonate",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "infant",
+        "match": "infant",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "faculty supervisor",
+        "match": "faculty supervisor",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "Group: Age",
+        "match": "Group: Age",
+        "mode": "waived",
+        "required": 5,
+        "standardRequired": 5
+      },
+      {
+        "label": "Group: Clinical Presentation",
+        "match": "Group: Clinical Presentation",
+        "mode": "waived",
+        "required": 9,
+        "standardRequired": 9
+      },
+      {
+        "label": "Group: Clinical Setting",
+        "match": "Group: Clinical Setting",
+        "mode": "waived",
+        "required": 4,
+        "standardRequired": 4
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "F2": {
+    "label": "F2",
+    "totalRequired": 5,
+    "minAssessors": 2,
+    "notes": "Alternative: NICU level 2 ITER",
+    "subrequirements": [
+      {
+        "label": "initiation of resuscitation",
+        "match": "initiation of resuscitation",
+        "mode": "number",
+        "required": 3,
+        "standardRequired": 3
+      },
+      {
+        "label": "delivery room",
+        "match": "delivery room",
+        "mode": "number",
+        "required": 3,
+        "standardRequired": 3
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "F3": {
+    "label": "F3",
+    "totalRequired": 5,
+    "minAssessors": 2,
+    "notes": "",
+    "subrequirements": []
+  },
+  "F3A": {
+    "label": "F3A",
+    "totalRequired": 3,
+    "minAssessors": 2,
+    "notes": "",
+    "subrequirements": [],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "F3B": {
+    "label": "F3B",
+    "totalRequired": 3,
+    "minAssessors": 2,
+    "notes": "Requires successful NICU ITER to sign off",
+    "subrequirements": [],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "F4": {
+    "label": "F4",
+    "totalRequired": 3,
+    "minAssessors": 2,
+    "notes": "Alternative: NICU level 2 ITER",
+    "subrequirements": [],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "F5": {
+    "label": "F5",
+    "totalRequired": 8,
+    "minAssessors": 3,
+    "notes": "Alternative: ITERs for Foundations Rotations (CTU, Resp, GI, Endo, Heme/onc, Neuro, Community Peds)",
+    "subrequirements": [
+      {
+        "label": "Condition",
+        "match": "Condition",
+        "mode": "waived",
+        "required": 5,
+        "standardRequired": 5
+      },
+      {
+        "label": "direct",
+        "match": "direct",
+        "mode": "number",
+        "required": 3,
+        "standardRequired": 5
+      },
+      {
+        "label": "adolescent",
+        "match": "adolescent",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "infant",
+        "match": "infant",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "neonate",
+        "match": "neonate",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "preschool",
+        "match": "preschool",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "school age",
+        "match": "school age",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "respiratory distress",
+        "match": "respiratory distress",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "fever",
+        "match": "fever",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "dehydration",
+        "match": "dehydration",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "faculty supervisor",
+        "match": "faculty supervisor",
+        "mode": "number",
+        "required": 5,
+        "standardRequired": 5
+      },
+      {
+        "label": "clinical encounter (history and/or physical)",
+        "match": "clinical encounter \\(history and/or physical\\)",
+        "mode": "number",
+        "required": 3,
+        "standardRequired": 5
+      },
+      {
+        "label": "Group: Condition",
+        "match": "Group: Condition",
+        "mode": "variety",
+        "required": 3,
+        "standardRequired": 15
+      },
+      {
+        "label": "Group: Age",
+        "match": "Group: Age",
+        "mode": "variety",
+        "required": 3,
+        "standardRequired": 5
+      },
+      {
+        "label": "Group: Clinical Presentation",
+        "match": "Group: Clinical Presentation",
+        "mode": "waived",
+        "required": 3,
+        "standardRequired": 3
+      }
+    ],
+    "minAssessorsMode": "variety",
+    "useReportData": false
+  },
+  "F6": {
+    "label": "F6",
+    "totalRequired": 5,
+    "minAssessors": 2,
+    "notes": "",
+    "subrequirements": [
+      {
+        "label": "direct",
+        "match": "direct",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "adolescent",
+        "match": "adolescent",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "infant",
+        "match": "infant",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "neonate",
+        "match": "neonate",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "preschool",
+        "match": "preschool",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "school age",
+        "match": "school age",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "chronic disease - yes",
+        "match": "chronic disease - yes",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "vulnerable population - yes",
+        "match": "vulnerable population - yes",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "Group: Age",
+        "match": "Group: Age",
+        "mode": "waived",
+        "required": 5,
+        "standardRequired": 5
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "F7": {
+    "label": "F7",
+    "totalRequired": 12,
+    "minAssessors": 1,
+    "notes": "Alternative for BMV & CPR: NRP and PALS; Needle thoracostomy can be done in sim; Allow residents to be considered for promotion to Core without full completion of this EPA",
+    "subrequirements": [
+      {
+        "label": "bag valve mask ventilation",
+        "match": "bag valve mask ventilation",
+        "mode": "number",
+        "required": 4,
+        "standardRequired": 4
+      },
+      {
+        "label": "cardiopulmonary resuscitation (ventilation and massage)",
+        "match": "cardiopulmonary resuscitation \\(ventilation and massage\\)",
+        "mode": "number",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "changing tracheostomy tubes for obstruction or decannulation",
+        "match": "changing tracheostomy tubes for obstruction or decannulation",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "intraosseous injection",
+        "match": "intraosseous injection",
+        "mode": "number",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "lumbar puncture",
+        "match": "lumbar puncture",
+        "mode": "number",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "needle thoracostomy",
+        "match": "needle thoracostomy",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "Group: Procedure Name",
+        "match": "Group: Procedure Name",
+        "mode": "waived",
+        "required": 6,
+        "standardRequired": 6
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "F8": {
+    "label": "F8",
+    "totalRequired": 3,
+    "minAssessors": 2,
+    "notes": "",
+    "subrequirements": [
+      {
+        "label": "Age",
+        "match": "Age",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "school age",
+        "match": "school age",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "adolescent",
+        "match": "adolescent",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "faculty supervisor",
+        "match": "faculty supervisor",
+        "mode": "number",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "Group: Age",
+        "match": "Group: Age",
+        "mode": "number",
+        "required": 2,
+        "standardRequired": 5
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "F9": {
+    "label": "F9",
+    "totalRequired": 4,
+    "minAssessors": 1,
+    "notes": "",
+    "subrequirements": [
+      {
+        "label": "admission note",
+        "match": "admission note",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "discharge summary",
+        "match": "discharge summary",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "progress note",
+        "match": "progress note",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "consult letter",
+        "match": "consult letter",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "Group: Basis of Assessment",
+        "match": "Group: Basis of Assessment",
+        "mode": "waived",
+        "required": 4,
+        "standardRequired": 4
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "F10": {
+    "label": "F10",
+    "totalRequired": 2,
+    "minAssessors": 1,
+    "notes": "",
+    "subrequirements": [],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "F11": {
+    "label": "F11",
+    "totalRequired": 4,
+    "minAssessors": 2,
+    "notes": "",
+    "subrequirements": [
+      {
+        "label": "discharge",
+        "match": "discharge",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "transfer",
+        "match": "transfer",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "Group: Case Type",
+        "match": "Group: Case Type",
+        "mode": "number",
+        "required": 2,
+        "standardRequired": 2
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "C1": {
+    "label": "C1",
+    "totalRequired": 3,
+    "minAssessors": 2,
+    "notes": "Alternative: NICU or Community ITERs",
+    "subrequirements": [],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "C2": {
+    "label": "C2",
+    "totalRequired": 4,
+    "minAssessors": 2,
+    "notes": "Alternative: NICU and PICU ITERs",
+    "subrequirements": [
+      {
+        "label": "Age",
+        "match": "Age",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "neonate",
+        "match": "neonate",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "school age",
+        "match": "school age",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "adolescent",
+        "match": "adolescent",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "fluid and electrolyte/metabolic",
+        "match": "fluid and electrolyte/metabolic",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "hemodynamic",
+        "match": "hemodynamic",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "neurologic",
+        "match": "neurologic",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "respiratory",
+        "match": "respiratory",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "clinical",
+        "match": "clinical",
+        "mode": "number",
+        "required": 2,
+        "standardRequired": 4
+      },
+      {
+        "label": "Group: Age",
+        "match": "Group: Age",
+        "mode": "variety",
+        "required": 3,
+        "standardRequired": 5
+      },
+      {
+        "label": "Group: Clinical Presentation",
+        "match": "Group: Clinical Presentation",
+        "mode": "variety",
+        "required": 3,
+        "standardRequired": 4
+      },
+      {
+        "label": "faculty supervisor (Assessor Role)",
+        "match": "faculty supervisor",
+        "mode": "number",
+        "required": 1
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": true
+  },
+  "C3": {
+    "label": "C3",
+    "totalRequired": 4,
+    "minAssessors": 2,
+    "notes": "Alternative: ITERs (CTU, NICU and Complex Care in particular)",
+    "subrequirements": [
+      {
+        "label": "Condition",
+        "match": "Condition",
+        "mode": "waived",
+        "required": 3,
+        "standardRequired": 3
+      },
+      {
+        "label": "direct",
+        "match": "direct",
+        "mode": "number",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "Group: Condition",
+        "match": "Group: Condition",
+        "mode": "waived",
+        "required": 15,
+        "standardRequired": 15
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "C4": {
+    "label": "C4",
+    "totalRequired": 6,
+    "minAssessors": 3,
+    "notes": "Alternative: ITERs for all Core rotations",
+    "subrequirements": [
+      {
+        "label": "Age",
+        "match": "Age",
+        "mode": "waived",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "Condition",
+        "match": "Condition",
+        "mode": "number",
+        "required": 6,
+        "standardRequired": 7
+      },
+      {
+        "label": "direct",
+        "match": "direct",
+        "mode": "number",
+        "required": 6,
+        "standardRequired": 6
+      },
+      {
+        "label": "adolescent",
+        "match": "adolescent",
+        "mode": "waived",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "neonate",
+        "match": "neonate",
+        "mode": "waived",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "school age",
+        "match": "school age",
+        "mode": "waived",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "faculty supervisor",
+        "match": "faculty supervisor",
+        "mode": "number",
+        "required": 6,
+        "standardRequired": 6
+      },
+      {
+        "label": "Group: Age",
+        "match": "Group: Age",
+        "mode": "waived",
+        "required": 5,
+        "standardRequired": 5
+      },
+      {
+        "label": "Group: Condition",
+        "match": "Group: Condition",
+        "mode": "waived",
+        "required": 13,
+        "standardRequired": 13
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "C5": {
+    "label": "C5",
+    "totalRequired": 5,
+    "minAssessors": 5,
+    "notes": "Alternative: ITERs for all Core rotations",
+    "subrequirements": [
+      {
+        "label": "Condition",
+        "match": "Condition",
+        "mode": "variety",
+        "required": 3,
+        "standardRequired": 8
+      },
+      {
+        "label": "direct",
+        "match": "direct",
+        "mode": "number",
+        "required": 3,
+        "standardRequired": 3
+      },
+      {
+        "label": "community",
+        "match": "community",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "Group: Condition",
+        "match": "Group: Condition",
+        "mode": "waived",
+        "required": 13,
+        "standardRequired": 13
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "C6": {
+    "label": "C6",
+    "totalRequired": 5,
+    "minAssessors": 3,
+    "notes": "Alternative: ITERs for Community Peds and Psychiatry, Adolecent medicine",
+    "subrequirements": [
+      {
+        "label": "Condition",
+        "match": "Condition",
+        "mode": "variety",
+        "required": 3,
+        "standardRequired": 5
+      },
+      {
+        "label": "direct",
+        "match": "direct",
+        "mode": "number",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "longitudinal clinic",
+        "match": "longitudinal clinic",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "community",
+        "match": "community",
+        "mode": "waived",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "Group: Condition",
+        "match": "Group: Condition",
+        "mode": "waived",
+        "required": 10,
+        "standardRequired": 10
+      },
+      {
+        "label": "Group: Clinical Setting",
+        "match": "Group: Clinical Setting",
+        "mode": "waived",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "suicidal ideation, intent, and attempts (Condition)",
+        "match": "suicidal ideation, intent, and attempts",
+        "mode": "number",
+        "required": 1
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": true
+  },
+  "C7": {
+    "label": "C7",
+    "totalRequired": 5,
+    "minAssessors": 3,
+    "notes": "Alternative: ITERs for Community Peds and Developmental Pediatrics",
+    "subrequirements": [
+      {
+        "label": "Condition",
+        "match": "Condition",
+        "mode": "number",
+        "required": 4,
+        "standardRequired": 4
+      },
+      {
+        "label": "direct",
+        "match": "direct",
+        "mode": "number",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "longitudinal clinic",
+        "match": "longitudinal clinic",
+        "mode": "waived",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "community",
+        "match": "community",
+        "mode": "waived",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "Group: Condition",
+        "match": "Group: Condition",
+        "mode": "waived",
+        "required": 5,
+        "standardRequired": 5
+      },
+      {
+        "label": "Group: Clinical Setting",
+        "match": "Group: Clinical Setting",
+        "mode": "waived",
+        "required": 2,
+        "standardRequired": 2
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "C8": {
+    "label": "C8",
+    "totalRequired": 2,
+    "minAssessors": 1,
+    "notes": "Alternative: Participation in TTP AHD on Child Maltreatment for sexual maltreatment variable; allow residents to be considered for promotion to TTP without full completion of this EPA",
+    "subrequirements": [
+      {
+        "label": "physical maltreatment",
+        "match": "physical maltreatment",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "sexual maltreatment",
+        "match": "sexual maltreatment",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "neglect",
+        "match": "neglect",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "Group: Case Type",
+        "match": "Group: Case Type",
+        "mode": "waived",
+        "required": 3,
+        "standardRequired": 3
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "C9": {
+    "label": "C9",
+    "totalRequired": 33,
+    "minAssessors": 1,
+    "notes": "Alternative: PALS for CPR, Heme/Onc Clinic ITER for LPs, sim for surfactant, Qualtrics for immunizations/intubations/NG/NPS/ECG/throat swab/female cath; Allow residents to be considered for promotion to TTP without full completion of this EPA",
+    "subrequirements": [
+      {
+        "label": "access port-a-cath",
+        "match": "access port-a-cath",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "cardiopulmonary resuscitation (defibrillation)",
+        "match": "cardiopulmonary resuscitation \\(defibrillation\\)",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "chest tube",
+        "match": "chest tube",
+        "mode": "number",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "ear curettage",
+        "match": "ear curettage",
+        "mode": "waived",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "G-tube reinsertion",
+        "match": "G-tube reinsertion",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "immunization (intramuscular)",
+        "match": "immunization \\(intramuscular\\)",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "immunization (subcutaneous)",
+        "match": "immunization \\(subcutaneous\\)",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "intubation",
+        "match": "intubation",
+        "mode": "number",
+        "required": 3,
+        "standardRequired": 3
+      },
+      {
+        "label": "IV insertion",
+        "match": "IV insertion",
+        "mode": "number",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "lumbar puncture",
+        "match": "lumbar puncture",
+        "mode": "number",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "manage occlusion in long term access line",
+        "match": "manage occlusion in long term access line",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "nasogastric tube",
+        "match": "nasogastric tube",
+        "mode": "number",
+        "required": 3,
+        "standardRequired": 3
+      },
+      {
+        "label": "nasopharyngeal swab",
+        "match": "nasopharyngeal swab",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "obtain EKG",
+        "match": "obtain EKG",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "phlebotomy",
+        "match": "phlebotomy",
+        "mode": "waived",
+        "required": 3,
+        "standardRequired": 3
+      },
+      {
+        "label": "surfactant administration",
+        "match": "surfactant administration",
+        "mode": "number",
+        "required": 2,
+        "standardRequired": 2
+      },
+      {
+        "label": "throat swab",
+        "match": "throat swab",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "umbilical arterial line",
+        "match": "umbilical arterial line",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "umbilical venous line",
+        "match": "umbilical venous line",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "urinary catheterization - female",
+        "match": "urinary catheterization - female",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "urinary catheterization - male",
+        "match": "urinary catheterization - male",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "Group: Procedure Name",
+        "match": "Group: Procedure Name",
+        "mode": "waived",
+        "required": 21,
+        "standardRequired": 21
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "C10": {
+    "label": "C10",
+    "totalRequired": 3,
+    "minAssessors": 3,
+    "notes": "Alternative: ITERs evidence",
+    "subrequirements": [
+      {
+        "label": "Basis of Assessment",
+        "match": "Basis of Assessment",
+        "mode": "waived",
+        "required": 3,
+        "standardRequired": 3
+      },
+      {
+        "label": "ICU",
+        "match": "ICU",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "inpatient",
+        "match": "inpatient",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "outpatient",
+        "match": "outpatient",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "adolescent - yes",
+        "match": "adolescent - yes",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "Group: Basis of Assessment",
+        "match": "Group: Basis of Assessment",
+        "mode": "waived",
+        "required": 4,
+        "standardRequired": 4
+      },
+      {
+        "label": "Group: Clinical Setting",
+        "match": "Group: Clinical Setting",
+        "mode": "waived",
+        "required": 3,
+        "standardRequired": 3
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "C11": {
+    "label": "C11",
+    "totalRequired": 2,
+    "minAssessors": 2,
+    "notes": "",
+    "subrequirements": [
+      {
+        "label": "discharge",
+        "match": "discharge",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "transfer of care",
+        "match": "transfer of care",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "Group: Case Type",
+        "match": "Group: Case Type",
+        "mode": "waived",
+        "required": 2,
+        "standardRequired": 2
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "C12": {
+    "label": "C12",
+    "totalRequired": 2,
+    "minAssessors": 1,
+    "notes": "Alternative: ITERs for CTU Senior",
+    "subrequirements": [],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "C13": {
+    "label": "C13",
+    "totalRequired": 1,
+    "minAssessors": 1,
+    "notes": "Alternative: complete project as signed off by Research Lead",
+    "subrequirements": [],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "C14": {
+    "label": "C14",
+    "totalRequired": 2,
+    "minAssessors": 1,
+    "notes": "",
+    "subrequirements": [
+      {
+        "match": "challenging situation - yes",
+        "label": "challenging situation - yes",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      }
+    ]
+  },
+  "C14A": {
+    "label": "C14A",
+    "totalRequired": 4,
+    "minAssessors": 1,
+    "notes": "",
+    "subrequirements": [],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "C14B": {
+    "label": "C14B",
+    "totalRequired": 2,
+    "minAssessors": 1,
+    "notes": "Alternative: ITERs for CTU Senior or TTP, med student evaluations on One45",
+    "subrequirements": [
+      {
+        "label": "challenging situation - yes",
+        "match": "challenging situation - yes",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "P1": {
+    "label": "P1",
+    "totalRequired": 3,
+    "minAssessors": 3,
+    "notes": "",
+    "subrequirements": [
+      {
+        "match": "high",
+        "label": "high",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      }
+    ]
+  },
+  "P1A": {
+    "label": "P1A",
+    "totalRequired": 1,
+    "minAssessors": 1,
+    "notes": "",
+    "subrequirements": [
+      {
+        "label": "high",
+        "match": "high",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "P1B": {
+    "label": "P1B",
+    "totalRequired": 1,
+    "minAssessors": 1,
+    "notes": "Requires successful CTU Senior ITER and Junior Attending ITER",
+    "subrequirements": [],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "P2": {
+    "label": "P2",
+    "totalRequired": 2,
+    "minAssessors": 1,
+    "notes": "",
+    "subrequirements": [],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "P3": {
+    "label": "P3",
+    "totalRequired": 1,
+    "minAssessors": 1,
+    "notes": "Alternative: Participation in Serious Illness Conversation Guide Course",
+    "subrequirements": [
+      {
+        "label": "clinical",
+        "match": "clinical",
+        "mode": "waived",
+        "required": 1,
+        "standardRequired": 1
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "P4": {
+    "label": "P4",
+    "totalRequired": 2,
+    "minAssessors": 1,
+    "notes": "",
+    "subrequirements": [
+      {
+        "label": "family meeting",
+        "match": "family meeting",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 2
+      },
+      {
+        "label": "team meeting",
+        "match": "team meeting",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 2
+      },
+      {
+        "label": "direct",
+        "match": "direct",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "faculty supervisor",
+        "match": "faculty supervisor",
+        "mode": "number",
+        "required": 1,
+        "standardRequired": 1
+      },
+      {
+        "label": "Group: Basis of Assessment",
+        "match": "Group: Basis of Assessment",
+        "mode": "waived",
+        "required": 2,
+        "standardRequired": 2
+      }
+    ],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  },
+  "P5": {
+    "label": "P5",
+    "totalRequired": 1,
+    "minAssessors": 1,
+    "notes": "Alternative: Participation in TTP AHD workshop on Patient Safety",
+    "subrequirements": [],
+    "minAssessorsMode": "number",
+    "useReportData": false
+  }
+}
