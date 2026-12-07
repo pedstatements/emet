@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Elentra Modified EPA Progress Tracker (Royal College CBD)
 // @namespace    https://elentra.com/
-// @version      2.3.4
+// @version      2.3.5
 // @updateURL    https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra-modified-epa-progress.user.js
 // @downloadURL  https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra-modified-epa-progress.user.js
 // @description  Displays program-specific modified Royal College EPA completion criteria inside Elentra's CBME Learner Dashboard popover and as color-coded badges next to X/Y (Chrome & Firefox).
@@ -1012,7 +1012,9 @@
 
         // Prepend in reverse order so Section 1 appears above Section 2
         const wrapper = document.createDocumentFragment();
-        const needsReport = dataTotal > 0 && sections.some((sec) => programRules[sec.code]?.useReportData === true);
+        const baseEpaForCache = baseEpaCode.replace(/[A-Z]$/, '');
+        const hasCachedReport = Boolean(getCachedSessionReportMetrics(proxyId, baseEpaForCache, dataTotal));
+        const needsReport = dataTotal > 0 && !hasCachedReport && sections.some((sec) => programRules[sec.code]?.useReportData === true);
         let loadingPanel = null;
         if (needsReport) {
             loadingPanel = document.createElement('div');
@@ -1034,7 +1036,7 @@
             let evaluation = evaluateAgainstRule(sec.code, sec.rows);
             if (evaluation && evaluation.rule.useReportData === true && dataTotal > 0) {
                 if (reportMetrics === null) {
-                    const rep = await fetchReportMetricsForBlock(block, true);
+                    const rep = await fetchReportMetricsForBlock(block, true, forceRefresh);
                     reportMetrics = rep.metrics;
                 }
                 if (reportMetrics.length > 0) {
@@ -1299,8 +1301,56 @@
         return sections;
     }
 
-    async function fetchReportMetricsForBlock(block, entrustedOnly = true) {
+    function getReportMetricsSessionKey(proxyId, baseCode) {
+        return `emep_repmetrics_v1_${proxyId}_course_${activeCourseId}_${baseCode}`;
+    }
+
+    function getCachedSessionReportMetrics(proxyId, baseCode, dataTotal) {
+        try {
+            const raw = sessionStorage.getItem(getReportMetricsSessionKey(proxyId, baseCode));
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed || parsed.dataTotal !== dataTotal) return null;
+            if (Date.now() - (parsed.fetchedAt || 0) >= 24 * 60 * 60 * 1000) return null;
+            return Array.isArray(parsed.metrics) ? parsed.metrics : null;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function setCachedSessionReportMetrics(proxyId, baseCode, dataTotal, metrics) {
+        try {
+            sessionStorage.setItem(
+                getReportMetricsSessionKey(proxyId, baseCode),
+                JSON.stringify({ dataTotal, metrics, fetchedAt: Date.now() })
+            );
+        } catch (_) { /* ignore */ }
+    }
+
+    function clearSessionReportMetricsCache() {
+        try {
+            const prefix = `emep_repmetrics_v1_`;
+            const toRemove = [];
+            for (let i = 0; i < sessionStorage.length; i++) {
+                const k = sessionStorage.key(i);
+                if (k && k.startsWith(prefix)) toRemove.push(k);
+            }
+            toRemove.forEach((k) => sessionStorage.removeItem(k));
+        } catch (_) { /* ignore */ }
+    }
+
+    async function fetchReportMetricsForBlock(block, entrustedOnly = true, forceRefresh = false) {
+        const baseCode = block?.getAttribute('data-epa')?.toUpperCase();
         const proxyId = block?.getAttribute('data-proxy-id') || getProxyIdFromPage();
+        const dataTotal = parseInt(block?.getAttribute('data-total') || '0', 10);
+
+        if (entrustedOnly && !forceRefresh && baseCode) {
+            const cached = getCachedSessionReportMetrics(proxyId, baseCode, dataTotal);
+            if (cached) {
+                return { metrics: cached, sections: {}, fromCache: true };
+            }
+        }
+
         const courseId = block?.getAttribute('data-course-id') || getCourseIdFromPage();
         const objectiveId = block?.getAttribute('data-objective-id');
         if (!proxyId || !courseId || !objectiveId) return { metrics: [], sections: {} };
@@ -1360,14 +1410,17 @@
                 });
             });
 
-            return { metrics, sections: mergedSections };
+            if (entrustedOnly && baseCode) {
+                setCachedSessionReportMetrics(proxyId, baseCode, dataTotal, metrics);
+            }
+            return { metrics, sections: mergedSections, fromCache: false };
         } catch (err) {
-            console.warn('[EMEP v2.3.4] Report fetch failed:', err);
+            console.warn('[EMEP v2.3.5] Report fetch failed:', err);
             return { metrics: [], sections: {} };
         }
     }
 
-    async function fetchObjectiveProgressApi(block) {
+    async function fetchObjectiveProgressApi(block, forceRefresh = false) {
         const baseCode = block?.getAttribute('data-epa')?.toUpperCase();
         const proxyId = block?.getAttribute('data-proxy-id') || getProxyIdFromPage();
         const courseId = block?.getAttribute('data-course-id') || getCourseIdFromPage();
@@ -1390,7 +1443,7 @@
                 let evaluation = evaluateAgainstRule(sec.code, sec.rows);
                 if (evaluation && evaluation.rule.useReportData === true && dataTotal > 0) {
                     if (reportMetrics === null) {
-                        const rep = await fetchReportMetricsForBlock(block, true);
+                        const rep = await fetchReportMetricsForBlock(block, true, forceRefresh);
                         reportMetrics = rep.metrics;
                     }
                     if (reportMetrics.length > 0) {
@@ -1497,7 +1550,7 @@
         document.getElementById('emep-scan-toast')?.remove();
     }
 
-    async function runBatchedBlocks(blocks, onProgress) {
+    async function runBatchedBlocks(blocks, onProgress, forceRefresh = false) {
         const sortedBlocks = sortBlocksByEpaOrder([...blocks]);
         const concurrency = 4;
         let completed = 0;
@@ -1506,7 +1559,7 @@
             await Promise.all(batch.map(async (b) => {
                 const code = b.getAttribute('data-epa')?.toUpperCase();
                 if (!code) return;
-                await fetchObjectiveProgressApi(b);
+                await fetchObjectiveProgressApi(b, forceRefresh);
                 completed += 1;
                 if (onProgress) onProgress(code, completed, sortedBlocks.length);
             }));
@@ -1576,7 +1629,7 @@
         await runBatchedBlocks(blocksToScan, (code, done, total) => {
             showScanToast(code, done, total);
             if (scanBtn) scanBtn.textContent = `↻ Scanning ${code} (${done}/${total})...`;
-        });
+        }, forceFull);
 
         markSessionAutoScanned();
         renderMainPageBadges();
@@ -1773,7 +1826,7 @@
         backdrop.innerHTML = `
             <div class="emep-modal" role="dialog" aria-modal="true" aria-label="Program Modified EPA Rules">
                 <div class="emep-modal-header">
-                    <span>Program Modified EPA Rules (v2.3.4)</span>
+                    <span>Program Modified EPA Rules (v2.3.5)</span>
                     <button type="button" class="emep-btn" id="emep-close-x">✕</button>
                 </div>
                 <div class="emep-modal-tabs">
@@ -2463,6 +2516,7 @@
             storageSet(REMOTE_AUTO_STORAGE_KEY, remoteAutoSync);
             evalCache = {};
             storageSet(CACHE_STORAGE_KEY, evalCache);
+            clearSessionReportMetricsCache();
             document.querySelectorAll('.emep-panel').forEach((el) => el.remove());
             document.querySelectorAll(SELECTORS.popover).forEach(enhancePopover);
             renderMainPageBadges();
@@ -2750,6 +2804,7 @@
                 storageSet(RULES_STORAGE_KEY, programRules);
                 evalCache = {};
                 storageSet(CACHE_STORAGE_KEY, evalCache);
+                clearSessionReportMetricsCache();
                 document.querySelectorAll('.emep-panel').forEach((el) => el.remove());
                 renderMainPageBadges();
                 if (Object.keys(programRules).length > 0) {
@@ -2757,7 +2812,7 @@
                 }
             }
         } catch (err) {
-            console.warn('[EMEP v2.3.4] Hosted ruleset auto-sync failed:', err);
+            console.warn('[EMEP v2.3.5] Hosted ruleset auto-sync failed:', err);
         }
     }
 
