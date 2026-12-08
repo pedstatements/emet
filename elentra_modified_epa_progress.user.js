@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Elentra Modified EPA Tracker (EMET)
 // @namespace    https://elentra.com/
-// @version      1.06
+// @version      1.08
 // @updateURL    https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra_modified_epa_progress.user.js
 // @downloadURL  https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra_modified_epa_progress.user.js
 // @description  Displays program-specific modified Royal College EPA completion criteria inside Elentra's CBME Learner Dashboard popover and as color-coded badges next to X/Y (Chrome & Firefox).
@@ -78,7 +78,7 @@
     let REMOTE_URL_STORAGE_KEY = `${getScopePrefix()}_remote_url_v2`;
     let REMOTE_AUTO_STORAGE_KEY = `${getScopePrefix()}_remote_auto_v2`;
     const DEV_CONFIRMED_STORAGE_KEY = 'emep_dev_editor_confirmed_v1';
-    const SCRIPT_VERSION = '1.06';
+    const SCRIPT_VERSION = '1.08';
     const VERSION_STORAGE_KEY = 'emep_last_script_version_v1';
     const IGNORED_REPORT_SECTIONS = [
         /^Milestones$/i,
@@ -780,8 +780,8 @@
                         matchedRow = parsedRows.find((r) => r.text.toLowerCase().includes(sub.match.toLowerCase()));
                     }
                 }
-                const reportCheckedEmpty = parsedRows.some((r) => r.className === 'emep-report-checked-empty');
-                const current = matchedRow ? matchedRow.current : (reportCheckedEmpty && rule.useReportData ? 0 : null);
+                const reportChecked = parsedRows.some((r) => r.className === 'emep-report-checked');
+                const current = matchedRow ? matchedRow.current : (reportChecked && rule.useReportData ? 0 : null);
                 const req = mode === 'variety'
                     ? (typeof sub.required === 'number' && sub.required > 0 ? sub.required : 3)
                     : (typeof sub.required === 'number' ? sub.required : 1);
@@ -1140,9 +1140,10 @@
                     wrapper.appendChild(errPanel);
                     continue;
                 }
-                const repRows = reportResult.metrics.length > 0
-                    ? reportResult.metrics
-                    : [{ className: 'emep-report-checked-empty', text: '', current: 0, standardRequired: 0 }];
+                const repRows = [
+                    ...reportResult.metrics,
+                    { className: 'emep-report-checked', text: '', current: 0, standardRequired: 0 }
+                ];
                 evaluation = evaluateAgainstRule(sec.code, [...sec.rows, ...repRows]);
             }
             const panel = document.createElement('div');
@@ -1228,7 +1229,7 @@
             scrollArea.prepend(wrapper);
         }
         } catch (err) {
-            console.error('[EMEP v1.06] Popover evaluation error:', err);
+            console.error('[EMEP v1.08] Popover evaluation error:', err);
             const errPanel = document.createElement('div');
             errPanel.className = 'emep-panel';
             errPanel.style.borderLeftColor = '#dc3545';
@@ -1435,6 +1436,172 @@
         return sections;
     }
 
+    function decodeBase64Utf8(b64) {
+        const binStr = atob(b64);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) {
+            bytes[i] = binStr.charCodeAt(i);
+        }
+        return new TextDecoder('utf-8').decode(bytes);
+    }
+
+    function parseFormPreviewOptions(htmlText) {
+        const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+        const sections = {};
+
+        doc.querySelectorAll('.form-item').forEach((item) => {
+            const h3 = item.querySelector('h3');
+            const rawTitle = h3 ? h3.textContent : '';
+            const sectionTitle = rawTitle.replace(/^\s*\d+\.[\s\u00a0]*/, '').replace(/\s+/g, ' ').trim();
+            if (!sectionTitle) return;
+            if (IGNORED_REPORT_SECTIONS.some((re) => re.test(sectionTitle))) return;
+
+            const options = [];
+            const selects = item.querySelectorAll('select');
+            if (selects.length > 0) {
+                selects.forEach((sel) => {
+                    sel.querySelectorAll('option').forEach((opt) => {
+                        const val = (opt.getAttribute('value') || '').trim();
+                        const label = opt.textContent.replace(/\s+/g, ' ').trim();
+                        if (!val || !label || /^--\s*please select\s*--$/i.test(label)) return;
+                        options.push(label);
+                    });
+                });
+            } else {
+                item.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach((inp) => {
+                    let label = '';
+                    if (inp.id) {
+                        const lbl = item.querySelector(`label[for="${CSS.escape(inp.id)}"]`);
+                        if (lbl) label = lbl.textContent;
+                    }
+                    if (!label) {
+                        const parentLbl = inp.closest('label');
+                        if (parentLbl) label = parentLbl.textContent;
+                    }
+                    if (!label) {
+                        const cell = inp.closest('td, li, div');
+                        if (cell) label = cell.textContent;
+                    }
+                    label = label.replace(/\s+/g, ' ').trim();
+                    if (label) options.push(label);
+                });
+            }
+
+            if (options.length > 0) {
+                if (!sections[sectionTitle]) sections[sectionTitle] = {};
+                options.forEach((opt) => {
+                    if (sections[sectionTitle][opt] === undefined) {
+                        sections[sectionTitle][opt] = 0;
+                    }
+                });
+            }
+        });
+
+        return sections;
+    }
+
+    async function discoverReportVariablesForBlock(block) {
+        const proxyId = block?.getAttribute('data-proxy-id') || getProxyIdFromPage();
+        const courseId = block?.getAttribute('data-course-id') || getCourseIdFromPage();
+        const objectiveId = block?.getAttribute('data-objective-id');
+        if (!proxyId || !courseId || !objectiveId) {
+            return { sections: {}, error: 'Missing learner/objective ID' };
+        }
+
+        const mergedSections = {};
+        const mergeSections = (parsedSec) => {
+            Object.keys(parsedSec || {}).forEach((secName) => {
+                if (!mergedSections[secName]) mergedSections[secName] = {};
+                Object.keys(parsedSec[secName]).forEach((opt) => {
+                    mergedSections[secName][opt] = (mergedSections[secName][opt] || 0) + (parsedSec[secName][opt] || 0);
+                });
+            });
+        };
+
+        try {
+            const breakdownUrl = `${getBaseUrlOrigin()}/assessments?section=api-assessments&method=get-assessment-breakdown-data&proxy_id=${encodeURIComponent(proxyId)}&course_id=${encodeURIComponent(courseId)}&objective_id=${encodeURIComponent(objectiveId)}&objective_set_id=1&filters%5Bproxy_id%5D=${encodeURIComponent(proxyId)}&filters%5Binclude_deleted_form_objective%5D=true&limit=1000&pinned_only=false`;
+            const res = await fetch(breakdownUrl, { credentials: 'same-origin' });
+            if (!res.ok) return { sections: {}, error: `Breakdown HTTP ${res.status}` };
+            const json = await res.json();
+            if (json.status !== 'success' || !Array.isArray(json.data)) {
+                return { sections: {}, error: 'Invalid breakdown response' };
+            }
+
+            // Collect form IDs across all breakdown entries (even 0-count ones) and DOM wrappers
+            const formIdMap = {};
+            json.data.forEach((item) => {
+                if (!item) return;
+                Object.values(item.form_ids || {}).forEach((id) => {
+                    if (id !== null && id !== undefined && String(id).trim()) {
+                        formIdMap[String(id).trim()] = true;
+                    }
+                });
+            });
+            document.querySelectorAll(`.list-assessment-wrapper[data-objective-id="${CSS.escape(objectiveId)}"]`).forEach((wrap) => {
+                const rawIds = wrap.getAttribute('data-form-ids');
+                if (!rawIds) return;
+                try {
+                    const parsedIds = JSON.parse(rawIds);
+                    if (Array.isArray(parsedIds)) {
+                        parsedIds.forEach((id) => {
+                            if (id !== null && id !== undefined && String(id).trim()) {
+                                formIdMap[String(id).trim()] = true;
+                            }
+                        });
+                    }
+                } catch (_) { /* ignore */ }
+            });
+
+            // 1. Fetch full form templates via get-form-preview (discovers 0-count options like unselected Conditions)
+            const formIds = Object.keys(formIdMap);
+            for (const formId of formIds) {
+                try {
+                    const previewUrl = `${getBaseUrlOrigin()}/assessments?section=api-assessments&method=get-form-preview&form_id=${encodeURIComponent(formId)}`;
+                    const pRes = await fetch(previewUrl, { credentials: 'same-origin' });
+                    if (pRes.ok) {
+                        const pJson = await pRes.json();
+                        if (pJson && pJson.status === 'success' && typeof pJson.data === 'string' && pJson.data.trim()) {
+                            const html = decodeBase64Utf8(pJson.data);
+                            mergeSections(parseFormPreviewOptions(html));
+                        }
+                    }
+                } catch (previewErr) {
+                    console.warn('[EMEP v1.08] Form preview fetch failed for form_id=' + formId, previewErr);
+                }
+            }
+
+            // 2. Also merge observed /cbme/report sections for any items with assessments
+            for (const item of json.data) {
+                if (!item || Number(item.number_of_assessments || 0) === 0) continue;
+                const params = [`target_type=proxy_id`, `target_id=${encodeURIComponent(proxyId)}`, `objective_id=${encodeURIComponent(objectiveId)}`];
+                Object.values(item.form_ids || {}).forEach((id) => params.push(`form_ids[]=${encodeURIComponent(id)}`));
+                Object.values(item.rating_scale_ids || {}).forEach((id) => params.push(`rating_scale_ids[]=${encodeURIComponent(id)}`));
+                Object.values(item.progress || {}).forEach((id) => params.push(`progress_ids[]=${encodeURIComponent(id)}`));
+
+                const reportUrl = `${getBaseUrlOrigin()}/cbme/report?${params.join('&')}`;
+                const repRes = await fetch(reportUrl, { credentials: 'same-origin' });
+                if (repRes.ok) {
+                    const html = await repRes.text();
+                    mergeSections(parseReportHtmlSections(html));
+                }
+            }
+
+            if (Object.keys(mergedSections).length === 0) {
+                return {
+                    sections: {},
+                    error: formIds.length === 0
+                        ? 'No form IDs found for this EPA on this learner (try scanning on a learner with at least 1 assessment for this EPA).'
+                        : 'Could not extract any variables from the form template or /cbme/report.'
+                };
+            }
+
+            return { sections: mergedSections, error: null };
+        } catch (err) {
+            console.warn('[EMEP v1.08] Variable discovery failed:', err);
+            return { sections: {}, error: err?.message || 'Variable discovery failed' };
+        }
+    }
+
     function getReportMetricsSessionKey(proxyId, baseCode) {
         return `emep_repmetrics_v1_${proxyId}_course_${activeCourseId}_${baseCode}`;
     }
@@ -1549,7 +1716,7 @@
             }
             return { metrics, sections: mergedSections, fromCache: false, error: null };
         } catch (err) {
-            console.warn('[EMEP v1.06] Report fetch failed:', err);
+            console.warn('[EMEP v1.08] Report fetch failed:', err);
             return { metrics: [], sections: {}, error: err?.message || 'Report fetch failed' };
         }
     }
@@ -1607,9 +1774,10 @@
                         hadError = true;
                         continue;
                     }
-                    const repRows = reportResult.metrics.length > 0
-                        ? reportResult.metrics
-                        : [{ className: 'emep-report-checked-empty', text: '', current: 0, standardRequired: 0 }];
+                    const repRows = [
+                        ...reportResult.metrics,
+                        { className: 'emep-report-checked', text: '', current: 0, standardRequired: 0 }
+                    ];
                     evaluation = evaluateAgainstRule(sec.code, [...sec.rows, ...repRows]);
                 }
                 if (evaluation) {
@@ -1630,7 +1798,7 @@
 
             return !hadError;
         } catch (err) {
-            console.warn(`[EMEP v1.06] API fetch failed for ${baseCode}:`, err);
+            console.warn(`[EMEP v1.08] API fetch failed for ${baseCode}:`, err);
             recordBlockError(err?.message || 'API request failed');
             return false;
         }
@@ -2003,7 +2171,7 @@
         backdrop.innerHTML = `
             <div class="emep-modal" role="dialog" aria-modal="true" aria-label="Program Modified EPA Rules">
                 <div class="emep-modal-header">
-                    <span>Program Modified EPA Rules (v1.06)</span>
+                    <span>Program Modified EPA Rules (v1.07)</span>
                     <button type="button" class="emep-btn" id="emep-close-x">✕</button>
                 </div>
                 <div class="emep-modal-tabs">
@@ -2248,7 +2416,10 @@
                 const baseCode = selectedCode.replace(/[A-Z]$/, '');
                 const cachedSections = discoveredReportVars[selectedCode] || discoveredReportVars[baseCode] || null;
                 if (!cachedSections || Object.keys(cachedSections).length === 0) {
-                    reportPicker.innerHTML = `<span style="font-size:11px;color:#64748b;">Click "↻ Scan /cbme/report Variables" to discover extra variables available for ${escapeHtml(selectedCode)} (requires at least 1 completed assessment for this learner).</span>`;
+                    const scanErr = discoveredReportVars[`__err_${selectedCode}`];
+                    reportPicker.innerHTML = scanErr
+                        ? `<span style="font-size:11px;color:#b91c1c;">⚠️ ${escapeHtml(scanErr)}</span>`
+                        : `<span style="font-size:11px;color:#64748b;">Click "↻ Scan /cbme/report Variables" to discover all form options available for ${escapeHtml(selectedCode)} (including unobserved options).</span>`;
                 } else {
                     const existingMatches = {}; (workingRules[selectedCode].subrequirements || []).forEach((s) => { existingMatches[(s.match || '').toLowerCase()] = true; });
                     let optgroupsHtml = '';
@@ -2312,15 +2483,20 @@
             document.getElementById('emep-fetch-report-vars-btn')?.addEventListener('click', async (e) => {
                 const btn = e.target;
                 btn.disabled = true;
-                btn.textContent = 'Scanning /cbme/report...';
+                btn.textContent = 'Scanning form & /cbme/report...';
                 const baseCode = selectedCode.replace(/[A-Z]$/, '');
                 const block = findProgressBlockByEpa(baseCode);
                 if (block) {
-                    const rep = await fetchReportMetricsForBlock(block, false);
+                    const rep = await discoverReportVariablesForBlock(block);
                     if (Object.keys(rep.sections).length > 0) {
                         discoveredReportVars[selectedCode] = rep.sections;
                         storageSet(REPORT_VARS_STORAGE_KEY, discoveredReportVars);
+                        delete discoveredReportVars[`__err_${selectedCode}`];
+                    } else if (rep.error) {
+                        discoveredReportVars[`__err_${selectedCode}`] = rep.error;
                     }
+                } else {
+                    discoveredReportVars[`__err_${selectedCode}`] = `Could not find EPA "${baseCode}" on the current dashboard.`;
                 }
                 renderVisualTab();
             });
@@ -2600,7 +2776,7 @@
                     </p>
                     <ol style="margin:0 0 10px 18px;padding:0;">
                         <li>Check <strong>Query /cbme/report for additional variables</strong> for that specific EPA (leave unchecked on other EPAs to keep scanning fast).</li>
-                        <li>Click <strong>↻ Scan /cbme/report Variables</strong> (requires at least 1 completed assessment on the currently viewed learner for that EPA).</li>
+                        <li>Click <strong>↻ Scan /cbme/report Variables</strong> to pull all available form options (including 0-count options not yet observed for this learner) from the program's Elentra form template.</li>
                         <li>Select the variable from the dropdown (e.g., <code>Assessor Role: faculty supervisor</code>) and click <strong>+ Add Variable</strong>, then set its <strong>Min #</strong>.</li>
                     </ol>
 
@@ -2989,7 +3165,7 @@
                 }
             }
         } catch (err) {
-            console.warn('[EMEP v1.06] Hosted ruleset auto-sync failed:', err);
+            console.warn('[EMEP v1.08] Hosted ruleset auto-sync failed:', err);
         }
     }
 
