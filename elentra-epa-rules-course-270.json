@@ -1054,7 +1054,7 @@
   },
   "C9": {
     "label": "C9",
-    "totalRequired": 33,
+    "totalRequired": 23,
     "minAssessors": 1,
     "notes": "Alternative: PALS for CPR, Heme/Onc Clinic ITER for LPs, sim for surfactant, Qualtrics for immunizations/intubations/NG/NPS/ECG/throat swab/female cath; Allow residents to be considered for promotion to TTP without full completion of this EPA",
     "subrequirements": [
