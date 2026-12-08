@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Elentra Modified EPA Tracker (EMET)
 // @namespace    https://elentra.com/
-// @version      1.08
+// @version      1.09
 // @updateURL    https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra_modified_epa_progress.user.js
 // @downloadURL  https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra_modified_epa_progress.user.js
 // @description  Displays program-specific modified Royal College EPA completion criteria inside Elentra's CBME Learner Dashboard popover and as color-coded badges next to X/Y (Chrome & Firefox).
@@ -78,7 +78,7 @@
     let REMOTE_URL_STORAGE_KEY = `${getScopePrefix()}_remote_url_v2`;
     let REMOTE_AUTO_STORAGE_KEY = `${getScopePrefix()}_remote_auto_v2`;
     const DEV_CONFIRMED_STORAGE_KEY = 'emep_dev_editor_confirmed_v1';
-    const SCRIPT_VERSION = '1.08';
+    const SCRIPT_VERSION = '1.09';
     const VERSION_STORAGE_KEY = 'emep_last_script_version_v1';
     const IGNORED_REPORT_SECTIONS = [
         /^Milestones$/i,
@@ -1229,7 +1229,7 @@
             scrollArea.prepend(wrapper);
         }
         } catch (err) {
-            console.error('[EMEP v1.08] Popover evaluation error:', err);
+            console.error('[EMEP v1.09] Popover evaluation error:', err);
             const errPanel = document.createElement('div');
             errPanel.className = 'emep-panel';
             errPanel.style.borderLeftColor = '#dc3545';
@@ -1437,7 +1437,8 @@
     }
 
     function decodeBase64Utf8(b64) {
-        const binStr = atob(b64);
+        const cleaned = String(b64 || '').replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+        const binStr = atob(cleaned);
         const bytes = new Uint8Array(binStr.length);
         for (let i = 0; i < binStr.length; i++) {
             bytes[i] = binStr.charCodeAt(i);
@@ -1452,7 +1453,11 @@
         doc.querySelectorAll('.form-item').forEach((item) => {
             const h3 = item.querySelector('h3');
             const rawTitle = h3 ? h3.textContent : '';
-            const sectionTitle = rawTitle.replace(/^\s*\d+\.[\s\u00a0]*/, '').replace(/\s+/g, ' ').trim();
+            const sectionTitle = rawTitle
+                .replace(/^\s*\d+\.[\s\u00a0]*/, '')
+                .replace(/\s*\*\s*$/, '')
+                .replace(/\s+/g, ' ')
+                .trim();
             if (!sectionTitle) return;
             if (IGNORED_REPORT_SECTIONS.some((re) => re.test(sectionTitle))) return;
 
@@ -1483,6 +1488,10 @@
                         if (cell) label = cell.textContent;
                     }
                     label = label.replace(/\s+/g, ' ').trim();
+                    if (!label) {
+                        const nextCell = inp.closest('tr')?.querySelector('td:nth-child(2), th');
+                        if (nextCell) label = nextCell.textContent.replace(/\s+/g, ' ').trim();
+                    }
                     if (label) options.push(label);
                 });
             }
@@ -1509,6 +1518,7 @@
         }
 
         const mergedSections = {};
+        let lastHttpError = null;
         const mergeSections = (parsedSec) => {
             Object.keys(parsedSec || {}).forEach((secName) => {
                 if (!mergedSections[secName]) mergedSections[secName] = {};
@@ -1564,9 +1574,12 @@
                             const html = decodeBase64Utf8(pJson.data);
                             mergeSections(parseFormPreviewOptions(html));
                         }
+                    } else {
+                        lastHttpError = `Form preview HTTP ${pRes.status}`;
                     }
                 } catch (previewErr) {
-                    console.warn('[EMEP v1.08] Form preview fetch failed for form_id=' + formId, previewErr);
+                    lastHttpError = previewErr?.message || 'Form preview failed';
+                    console.warn('[EMEP v1.09] Form preview fetch failed for form_id=' + formId, previewErr);
                 }
             }
 
@@ -1583,21 +1596,23 @@
                 if (repRes.ok) {
                     const html = await repRes.text();
                     mergeSections(parseReportHtmlSections(html));
+                } else if (!lastHttpError) {
+                    lastHttpError = `Report HTTP ${repRes.status}`;
                 }
             }
 
             if (Object.keys(mergedSections).length === 0) {
                 return {
                     sections: {},
-                    error: formIds.length === 0
+                    error: lastHttpError || (formIds.length === 0
                         ? 'No form IDs found for this EPA on this learner (try scanning on a learner with at least 1 assessment for this EPA).'
-                        : 'Could not extract any variables from the form template or /cbme/report.'
+                        : 'Could not extract any variables from the form template or /cbme/report.')
                 };
             }
 
             return { sections: mergedSections, error: null };
         } catch (err) {
-            console.warn('[EMEP v1.08] Variable discovery failed:', err);
+            console.warn('[EMEP v1.09] Variable discovery failed:', err);
             return { sections: {}, error: err?.message || 'Variable discovery failed' };
         }
     }
@@ -1716,7 +1731,7 @@
             }
             return { metrics, sections: mergedSections, fromCache: false, error: null };
         } catch (err) {
-            console.warn('[EMEP v1.08] Report fetch failed:', err);
+            console.warn('[EMEP v1.09] Report fetch failed:', err);
             return { metrics: [], sections: {}, error: err?.message || 'Report fetch failed' };
         }
     }
@@ -1798,7 +1813,7 @@
 
             return !hadError;
         } catch (err) {
-            console.warn(`[EMEP v1.08] API fetch failed for ${baseCode}:`, err);
+            console.warn(`[EMEP v1.09] API fetch failed for ${baseCode}:`, err);
             recordBlockError(err?.message || 'API request failed');
             return false;
         }
@@ -2463,41 +2478,49 @@
 
             document.getElementById('emep-use-report-chk')?.addEventListener('change', async (e) => {
                 syncVisualToWorking();
-                workingRules[selectedCode].useReportData = e.target.checked;
+                const targetCode = selectedCode;
+                workingRules[targetCode].useReportData = e.target.checked;
                 if (e.target.checked) {
-                    const baseCode = selectedCode.replace(/[A-Z]$/, '');
-                    if (!discoveredReportVars[selectedCode] && !discoveredReportVars[baseCode]) {
+                    const baseCode = targetCode.replace(/[A-Z]$/, '');
+                    if (!discoveredReportVars[targetCode] && !discoveredReportVars[baseCode]) {
                         const block = findProgressBlockByEpa(baseCode);
-                        if (block && parseInt(block.getAttribute('data-total') || '0', 10) > 0) {
-                            const rep = await fetchReportMetricsForBlock(block, false);
+                        if (block) {
+                            const rep = await discoverReportVariablesForBlock(block);
                             if (Object.keys(rep.sections).length > 0) {
-                                discoveredReportVars[selectedCode] = rep.sections;
+                                discoveredReportVars[targetCode] = rep.sections;
                                 storageSet(REPORT_VARS_STORAGE_KEY, discoveredReportVars);
+                                delete discoveredReportVars[`__err_${targetCode}`];
+                            } else if (rep.error) {
+                                discoveredReportVars[`__err_${targetCode}`] = rep.error;
                             }
                         }
                     }
                 }
+                if (!document.getElementById('emep-modal-overlay') || selectedCode !== targetCode) return;
                 renderVisualTab();
             });
 
             document.getElementById('emep-fetch-report-vars-btn')?.addEventListener('click', async (e) => {
+                syncVisualToWorking();
+                const targetCode = selectedCode;
                 const btn = e.target;
                 btn.disabled = true;
                 btn.textContent = 'Scanning form & /cbme/report...';
-                const baseCode = selectedCode.replace(/[A-Z]$/, '');
+                const baseCode = targetCode.replace(/[A-Z]$/, '');
                 const block = findProgressBlockByEpa(baseCode);
                 if (block) {
                     const rep = await discoverReportVariablesForBlock(block);
                     if (Object.keys(rep.sections).length > 0) {
-                        discoveredReportVars[selectedCode] = rep.sections;
+                        discoveredReportVars[targetCode] = rep.sections;
                         storageSet(REPORT_VARS_STORAGE_KEY, discoveredReportVars);
-                        delete discoveredReportVars[`__err_${selectedCode}`];
+                        delete discoveredReportVars[`__err_${targetCode}`];
                     } else if (rep.error) {
-                        discoveredReportVars[`__err_${selectedCode}`] = rep.error;
+                        discoveredReportVars[`__err_${targetCode}`] = rep.error;
                     }
                 } else {
-                    discoveredReportVars[`__err_${selectedCode}`] = `Could not find EPA "${baseCode}" on the current dashboard.`;
+                    discoveredReportVars[`__err_${targetCode}`] = `Could not find EPA "${baseCode}" on the current dashboard.`;
                 }
+                if (!document.getElementById('emep-modal-overlay') || selectedCode !== targetCode) return;
                 renderVisualTab();
             });
 
@@ -3165,7 +3188,7 @@
                 }
             }
         } catch (err) {
-            console.warn('[EMEP v1.08] Hosted ruleset auto-sync failed:', err);
+            console.warn('[EMEP v1.09] Hosted ruleset auto-sync failed:', err);
         }
     }
 
