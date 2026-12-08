@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Elentra Modified EPA Tracker (EMET)
 // @namespace    https://elentra.com/
-// @version      1.01
+// @version      1.02
 // @updateURL    https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra_modified_epa_progress.user.js
 // @downloadURL  https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra_modified_epa_progress.user.js
 // @description  Displays program-specific modified Royal College EPA completion criteria inside Elentra's CBME Learner Dashboard popover and as color-coded badges next to X/Y (Chrome & Firefox).
@@ -1090,7 +1090,7 @@
             let evaluation = evaluateAgainstRule(sec.code, sec.rows);
             if (evaluation && evaluation.rule.useReportData === true && dataTotal > 0) {
                 if (reportMetrics === null) {
-                    const rep = await fetchReportMetricsForBlock(block, true, forceRefresh);
+                    const rep = await fetchReportMetricsForBlock(block, true, false);
                     reportMetrics = rep.metrics;
                 }
                 if (reportMetrics.length > 0) {
@@ -1473,7 +1473,7 @@
             }
             return { metrics, sections: mergedSections, fromCache: false };
         } catch (err) {
-            console.warn('[EMEP v1.01] Report fetch failed:', err);
+            console.warn('[EMEP v1.02] Report fetch failed:', err);
             return { metrics: [], sections: {} };
         }
     }
@@ -1885,7 +1885,7 @@
         backdrop.innerHTML = `
             <div class="emep-modal" role="dialog" aria-modal="true" aria-label="Program Modified EPA Rules">
                 <div class="emep-modal-header">
-                    <span>Program Modified EPA Rules (v1.01)</span>
+                    <span>Program Modified EPA Rules (v1.02)</span>
                     <button type="button" class="emep-btn" id="emep-close-x">✕</button>
                 </div>
                 <div class="emep-modal-tabs">
@@ -2871,7 +2871,7 @@
                 }
             }
         } catch (err) {
-            console.warn('[EMEP v1.01] Hosted ruleset auto-sync failed:', err);
+            console.warn('[EMEP v1.02] Hosted ruleset auto-sync failed:', err);
         }
     }
 
