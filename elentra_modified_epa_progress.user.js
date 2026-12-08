@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Elentra Modified EPA Tracker (EMET)
 // @namespace    https://elentra.com/
-// @version      1.02
+// @version      1.06
 // @updateURL    https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra_modified_epa_progress.user.js
 // @downloadURL  https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra_modified_epa_progress.user.js
 // @description  Displays program-specific modified Royal College EPA completion criteria inside Elentra's CBME Learner Dashboard popover and as color-coded badges next to X/Y (Chrome & Firefox).
@@ -78,6 +78,8 @@
     let REMOTE_URL_STORAGE_KEY = `${getScopePrefix()}_remote_url_v2`;
     let REMOTE_AUTO_STORAGE_KEY = `${getScopePrefix()}_remote_auto_v2`;
     const DEV_CONFIRMED_STORAGE_KEY = 'emep_dev_editor_confirmed_v1';
+    const SCRIPT_VERSION = '1.06';
+    const VERSION_STORAGE_KEY = 'emep_last_script_version_v1';
     const IGNORED_REPORT_SECTIONS = [
         /^Milestones$/i,
         /^Based on this observation of resident performance overall:?$/i,
@@ -562,6 +564,13 @@
         return filterSplitBaseCodes(matches);
     }
 
+    function findProgressBlockByEpa(epaCode) {
+        if (!epaCode) return null;
+        const base = epaCode.toUpperCase().replace(/[A-Z]$/, '');
+        return Array.from(document.querySelectorAll(SELECTORS.progressBlock))
+            .find((b) => b.getAttribute('data-epa')?.toUpperCase() === base) || null;
+    }
+
     document.addEventListener('click', (event) => {
         const block = event.target.closest(SELECTORS.progressBlock);
         if (block) {
@@ -771,7 +780,8 @@
                         matchedRow = parsedRows.find((r) => r.text.toLowerCase().includes(sub.match.toLowerCase()));
                     }
                 }
-                const current = matchedRow ? matchedRow.current : null;
+                const reportCheckedEmpty = parsedRows.some((r) => r.className === 'emep-report-checked-empty');
+                const current = matchedRow ? matchedRow.current : (reportCheckedEmpty && rule.useReportData ? 0 : null);
                 const req = mode === 'variety'
                     ? (typeof sub.required === 'number' && sub.required > 0 ? sub.required : 3)
                     : (typeof sub.required === 'number' ? sub.required : 1);
@@ -865,6 +875,7 @@
                 badge.addEventListener('click', (e) => {
                     e.preventDefault();
                     e.stopPropagation();
+                    lastClickedEpaCode = baseCode;
                     const link = block.querySelector('a') || block;
                     triggerPageClick(link);
                 });
@@ -898,6 +909,14 @@
             }
 
             const cachedParts = subCodes.map((c) => ({ code: c, data: evalCache[`${proxyId}:${c}`] }));
+            const errorPart = cachedParts.find((p) => p.data && p.data.error);
+            if (errorPart) {
+                badge.className = 'emep-inline-badge emep-status-red';
+                badge.textContent = '⚠️ Error';
+                badge.title = `Error evaluating ${errorPart.code}: ${errorPart.data.error} — Shift+Click "↻ Scan EPAs" to retry`;
+                return;
+            }
+
             const allCached = cachedParts.every((p) => p.data && typeof p.data.assmtRequired === 'number');
 
             if (allCached) {
@@ -954,6 +973,7 @@
 
             let completeCount = 0;
             let evaluatedCount = 0;
+            let errorCount = 0;
             let stageAssmtEff = 0;
             let stageAssmtReq = 0;
 
@@ -972,7 +992,10 @@
                 }
 
                 const cachedParts = subCodes.map((c) => evalCache[`${proxyId}:${c}`]);
-                if (cachedParts.every((d) => d && typeof d.assmtRequired === 'number')) {
+                if (cachedParts.some((d) => d && d.error)) {
+                    errorCount += 1;
+                    stageAssmtReq += fallbackAssmtReq;
+                } else if (cachedParts.every((d) => d && typeof d.assmtRequired === 'number')) {
                     evaluatedCount += 1;
                     const assmtCur = cachedParts.reduce((s, d) => s + (d.assmtCurrent || 0), 0);
                     const assmtReq = cachedParts.reduce((s, d) => s + (d.assmtRequired || 0), 0);
@@ -1009,11 +1032,12 @@
                 statusCls = 'emep-status-red';
             }
 
+            if (errorCount > 0) statusCls = 'emep-status-red';
+            const errSuffix = errorCount > 0 ? ` · ⚠️ ${errorCount} error` : '';
+            const pendSuffix = pending > 0 && errorCount === 0 ? ` · ${pending} pending` : (pending > errorCount ? ` · ${pending - errorCount} pending` : '');
             pill.className = `emep-stage-summary ${statusCls}`;
-            pill.textContent = pending > 0
-                ? `Modified: ${completeCount}/${total} (${epaPct}%) · ${stageAssmtEff}/${stageAssmtReq} minimum assmt (${assmtPct}%) · ${pending} pending`
-                : `Modified: ${completeCount}/${total} (${epaPct}%) · ${stageAssmtEff}/${stageAssmtReq} minimum assmt (${assmtPct}%)`;
-            pill.title = `EPAs met: ${completeCount}/${total} (${epaPct}%) | Effective assessments complete (accounting for unfinished CVs): ${stageAssmtEff}/${stageAssmtReq} (${assmtPct}%)`;
+            pill.textContent = `Modified: ${completeCount}/${total} (${epaPct}%) · ${stageAssmtEff}/${stageAssmtReq} minimum assmt (${assmtPct}%)${errSuffix}${pendSuffix}`;
+            pill.title = `EPAs met: ${completeCount}/${total} (${epaPct}%) | Effective assessments complete (accounting for unfinished CVs): ${stageAssmtEff}/${stageAssmtReq} (${assmtPct}%)${errorCount > 0 ? ` | ⚠️ ${errorCount} EPA(s) failed to evaluate — Shift+Click "Scan EPAs" to retry` : ''}`;
         });
     }
 
@@ -1041,7 +1065,7 @@
 
         sections.forEach((sec) => saveDiscoveredSchema(sec.code, sec.rows));
 
-        const block = document.querySelector(`${SELECTORS.progressBlock}[data-epa="${baseEpaCode.replace(/[A-Z]$/, '')}"]`);
+        const block = findProgressBlockByEpa(baseEpaCode);
         const proxyId = block?.getAttribute('data-proxy-id') || getProxyIdFromPage();
         const dataTotal = parseInt(block?.getAttribute('data-total') || '0', 10);
 
@@ -1085,17 +1109,41 @@
             scrollArea.prepend(loadingPanel);
         }
 
-        let reportMetrics = null;
+        let reportResult = null;
+        try {
         for (const sec of sections) {
             let evaluation = evaluateAgainstRule(sec.code, sec.rows);
             if (evaluation && evaluation.rule.useReportData === true && dataTotal > 0) {
-                if (reportMetrics === null) {
-                    const rep = await fetchReportMetricsForBlock(block, true, false);
-                    reportMetrics = rep.metrics;
+                if (reportResult === null) {
+                    reportResult = await fetchReportMetricsForBlock(block, true, false);
                 }
-                if (reportMetrics.length > 0) {
-                    evaluation = evaluateAgainstRule(sec.code, [...sec.rows, ...reportMetrics]);
+                if (reportResult.error) {
+                    evalCache[`${proxyId}:${sec.code}`] = {
+                        error: reportResult.error,
+                        dataTotal,
+                        scriptVersion: SCRIPT_VERSION,
+                        updatedAt: Date.now()
+                    };
+                    const errPanel = document.createElement('div');
+                    errPanel.className = 'emep-panel';
+                    errPanel.style.borderLeftColor = '#dc3545';
+                    errPanel.style.background = '#fef2f2';
+                    errPanel.innerHTML = `
+                        <div class="emep-header" style="color:#b91c1c;">
+                            <span>Program Modified (${escapeHtml(sec.code)})</span>
+                            <span class="emep-badge emep-badge-fail">⚠️ Error</span>
+                        </div>
+                        <div class="emep-note" style="background:#fee2e2;border-left-color:#dc3545;color:#7f1d1d;">
+                            Could not load <code>/cbme/report</code> (${escapeHtml(reportResult.error)}). Results may be inaccurate — Shift+Click <strong>↻ Scan EPAs</strong> or verify directly in Elentra.
+                        </div>
+                    `;
+                    wrapper.appendChild(errPanel);
+                    continue;
                 }
+                const repRows = reportResult.metrics.length > 0
+                    ? reportResult.metrics
+                    : [{ className: 'emep-report-checked-empty', text: '', current: 0, standardRequired: 0 }];
+                evaluation = evaluateAgainstRule(sec.code, [...sec.rows, ...repRows]);
             }
             const panel = document.createElement('div');
             panel.className = 'emep-panel';
@@ -1108,7 +1156,7 @@
                     </div>
                 `;
                 wrapper.appendChild(panel);
-                return;
+                continue;
             }
 
             evalCache[`${proxyId}:${sec.code}`] = {
@@ -1120,6 +1168,7 @@
                 cvMet: evaluation.cvMet,
                 cvTotal: evaluation.cvTotal,
                 dataTotal,
+                scriptVersion: SCRIPT_VERSION,
                 updatedAt: Date.now()
             };
 
@@ -1174,8 +1223,35 @@
         renderMainPageBadges();
         if (loadingPanel && loadingPanel.parentNode) {
             loadingPanel.replaceWith(wrapper);
+            loadingPanel = null;
         } else {
             scrollArea.prepend(wrapper);
+        }
+        } catch (err) {
+            console.error('[EMEP v1.06] Popover evaluation error:', err);
+            const errPanel = document.createElement('div');
+            errPanel.className = 'emep-panel';
+            errPanel.style.borderLeftColor = '#dc3545';
+            errPanel.style.background = '#fef2f2';
+            errPanel.innerHTML = `
+                <div class="emep-header" style="color:#b91c1c;">
+                    <span>Program Modified (${escapeHtml(baseEpaCode)})</span>
+                    <span class="emep-badge emep-badge-fail">⚠️ Error</span>
+                </div>
+                <div class="emep-note" style="background:#fee2e2;border-left-color:#dc3545;color:#7f1d1d;">
+                    Evaluation error: ${escapeHtml(err?.message || 'Unknown error')}. Please verify requirements manually in Elentra.
+                </div>
+            `;
+            if (loadingPanel && loadingPanel.parentNode) {
+                loadingPanel.replaceWith(errPanel);
+                loadingPanel = null;
+            } else {
+                scrollArea.prepend(errPanel);
+            }
+        } finally {
+            if (loadingPanel && loadingPanel.parentNode) {
+                loadingPanel.remove();
+            }
         }
     }
 
@@ -1197,7 +1273,7 @@
     }
 
     function closeOpenPopover() {
-        const closeBtn = document.querySelector(`${SELECTORS.popover} a.close`);
+        const closeBtn = document.querySelector(SELECTORS.popover)?.querySelector('a.close, button.close');
         if (closeBtn) triggerPageClick(closeBtn);
     }
 
@@ -1411,14 +1487,14 @@
 
         const courseId = block?.getAttribute('data-course-id') || getCourseIdFromPage();
         const objectiveId = block?.getAttribute('data-objective-id');
-        if (!proxyId || !courseId || !objectiveId) return { metrics: [], sections: {} };
+        if (!proxyId || !courseId || !objectiveId) return { metrics: [], sections: {}, error: 'Missing learner/objective ID' };
 
         try {
             const breakdownUrl = `${getBaseUrlOrigin()}/assessments?section=api-assessments&method=get-assessment-breakdown-data&proxy_id=${encodeURIComponent(proxyId)}&course_id=${encodeURIComponent(courseId)}&objective_id=${encodeURIComponent(objectiveId)}&objective_set_id=1&filters%5Bproxy_id%5D=${encodeURIComponent(proxyId)}&filters%5Binclude_deleted_form_objective%5D=true&limit=1000&pinned_only=false`;
             const res = await fetch(breakdownUrl, { credentials: 'same-origin' });
-            if (!res.ok) return { metrics: [], sections: {} };
+            if (!res.ok) return { metrics: [], sections: {}, error: `Breakdown HTTP ${res.status}` };
             const json = await res.json();
-            if (json.status !== 'success' || !Array.isArray(json.data)) return { metrics: [], sections: {} };
+            if (json.status !== 'success' || !Array.isArray(json.data)) return { metrics: [], sections: {}, error: 'Invalid breakdown response' };
 
             const mergedSections = {};
             for (const item of json.data) {
@@ -1444,7 +1520,7 @@
 
                 const reportUrl = `${getBaseUrlOrigin()}/cbme/report?${params.join('&')}`;
                 const repRes = await fetch(reportUrl, { credentials: 'same-origin' });
-                if (!repRes.ok) continue;
+                if (!repRes.ok) return { metrics: [], sections: {}, error: `Report HTTP ${repRes.status}` };
                 const html = await repRes.text();
                 const parsedSec = parseReportHtmlSections(html);
                 Object.keys(parsedSec).forEach((secName) => {
@@ -1471,10 +1547,10 @@
             if (entrustedOnly && baseCode) {
                 setCachedSessionReportMetrics(proxyId, baseCode, dataTotal, metrics);
             }
-            return { metrics, sections: mergedSections, fromCache: false };
+            return { metrics, sections: mergedSections, fromCache: false, error: null };
         } catch (err) {
-            console.warn('[EMEP v1.02] Report fetch failed:', err);
-            return { metrics: [], sections: {} };
+            console.warn('[EMEP v1.06] Report fetch failed:', err);
+            return { metrics: [], sections: {}, error: err?.message || 'Report fetch failed' };
         }
     }
 
@@ -1487,26 +1563,54 @@
 
         if (!baseCode || !proxyId || !courseId || !objectiveId) return false;
 
+        const recordBlockError = (msg) => {
+            getSubCodesForBase(baseCode).forEach((sc) => {
+                evalCache[`${proxyId}:${sc}`] = {
+                    error: msg,
+                    dataTotal,
+                    scriptVersion: SCRIPT_VERSION,
+                    updatedAt: Date.now()
+                };
+            });
+        };
+
         try {
             const url = `${getBaseUrlOrigin()}/assessments?section=api-learner-progress-dashboard&method=get-learner-objective-progress&proxy_id=${encodeURIComponent(proxyId)}&course_id=${encodeURIComponent(courseId)}&objective_id=${encodeURIComponent(objectiveId)}`;
             const res = await fetch(url, { credentials: 'same-origin' });
-            if (!res.ok) return false;
+            if (!res.ok) {
+                recordBlockError(`HTTP ${res.status}`);
+                return false;
+            }
             const json = await res.json();
             const sections = parseObjectiveProgressJson(json, baseCode);
-            if (sections.length === 0) return false;
+            if (sections.length === 0) {
+                recordBlockError('Empty EPA progress response');
+                return false;
+            }
 
-            let reportMetrics = null;
+            let reportResult = null;
+            let hadError = false;
             for (const sec of sections) {
                 saveDiscoveredSchema(sec.code, sec.rows);
                 let evaluation = evaluateAgainstRule(sec.code, sec.rows);
                 if (evaluation && evaluation.rule.useReportData === true && dataTotal > 0) {
-                    if (reportMetrics === null) {
-                        const rep = await fetchReportMetricsForBlock(block, true, forceRefresh);
-                        reportMetrics = rep.metrics;
+                    if (reportResult === null) {
+                        reportResult = await fetchReportMetricsForBlock(block, true, forceRefresh);
                     }
-                    if (reportMetrics.length > 0) {
-                        evaluation = evaluateAgainstRule(sec.code, [...sec.rows, ...reportMetrics]);
+                    if (reportResult.error) {
+                        evalCache[`${proxyId}:${sec.code}`] = {
+                            error: reportResult.error,
+                            dataTotal,
+                            scriptVersion: SCRIPT_VERSION,
+                            updatedAt: Date.now()
+                        };
+                        hadError = true;
+                        continue;
                     }
+                    const repRows = reportResult.metrics.length > 0
+                        ? reportResult.metrics
+                        : [{ className: 'emep-report-checked-empty', text: '', current: 0, standardRequired: 0 }];
+                    evaluation = evaluateAgainstRule(sec.code, [...sec.rows, ...repRows]);
                 }
                 if (evaluation) {
                     evalCache[`${proxyId}:${sec.code}`] = {
@@ -1518,21 +1622,23 @@
                         cvMet: evaluation.cvMet,
                         cvTotal: evaluation.cvTotal,
                         dataTotal,
+                        scriptVersion: SCRIPT_VERSION,
                         updatedAt: Date.now()
                     };
                 }
             }
 
-            return true;
+            return !hadError;
         } catch (err) {
-            console.warn(`[EMEP v1.8.1] API fetch failed for ${baseCode}, falling back to popover click:`, err);
+            console.warn(`[EMEP v1.06] API fetch failed for ${baseCode}:`, err);
+            recordBlockError(err?.message || 'API request failed');
             return false;
         }
     }
 
     async function fetchPopoverForEpa(epaCode) {
         const baseCode = epaCode.replace(/[A-Z]$/, '');
-        const block = document.querySelector(`${SELECTORS.progressBlock}[data-epa="${baseCode}"]`);
+        const block = findProgressBlockByEpa(baseCode);
         if (!block) return false;
 
         // Fast path: direct background JSON API fetch
@@ -1613,18 +1719,21 @@
         const sortedBlocks = sortBlocksByEpaOrder([...blocks]);
         const concurrency = 4;
         let completed = 0;
+        let errorCount = 0;
         for (let i = 0; i < sortedBlocks.length; i += concurrency) {
             const batch = sortedBlocks.slice(i, i + concurrency);
             await Promise.all(batch.map(async (b) => {
                 const code = b.getAttribute('data-epa')?.toUpperCase();
                 if (!code) return;
-                await fetchObjectiveProgressApi(b, forceRefresh);
+                const ok = await fetchObjectiveProgressApi(b, forceRefresh);
+                if (!ok) errorCount += 1;
                 completed += 1;
                 if (onProgress) onProgress(code, completed, sortedBlocks.length);
             }));
             renderMainPageBadges();
         }
         storageSet(CACHE_STORAGE_KEY, evalCache);
+        return errorCount;
     }
 
     function isBlockCacheFresh(block) {
@@ -1635,7 +1744,11 @@
         if (subCodes.length === 0) return true;
         return subCodes.every((c) => {
             const cached = evalCache[`${proxyId}:${c}`];
-            return cached && typeof cached.assmtRequired === 'number' && cached.dataTotal === dataTotal;
+            return cached &&
+                !cached.error &&
+                cached.scriptVersion === SCRIPT_VERSION &&
+                typeof cached.assmtRequired === 'number' &&
+                cached.dataTotal === dataTotal;
         });
     }
 
@@ -1685,7 +1798,7 @@
             scanBtn.textContent = `↻ Scanning (0/${blocksToScan.length})...`;
         }
 
-        await runBatchedBlocks(blocksToScan, (code, done, total) => {
+        const scanErrors = await runBatchedBlocks(blocksToScan, (code, done, total) => {
             showScanToast(code, done, total);
             if (scanBtn) scanBtn.textContent = `↻ Scanning ${code} (${done}/${total})...`;
         }, forceFull);
@@ -1696,7 +1809,12 @@
         isScanning = false;
         if (scanBtn) {
             scanBtn.disabled = false;
-            scanBtn.textContent = '↻ Scan EPAs';
+            if (scanErrors > 0) {
+                scanBtn.textContent = `⚠️ ${scanErrors} error(s)`;
+                setTimeout(() => { scanBtn.textContent = '↻ Scan EPAs'; }, 5000);
+            } else {
+                scanBtn.textContent = '↻ Scan EPAs';
+            }
         }
     }
 
@@ -1885,7 +2003,7 @@
         backdrop.innerHTML = `
             <div class="emep-modal" role="dialog" aria-modal="true" aria-label="Program Modified EPA Rules">
                 <div class="emep-modal-header">
-                    <span>Program Modified EPA Rules (v1.02)</span>
+                    <span>Program Modified EPA Rules (v1.06)</span>
                     <button type="button" class="emep-btn" id="emep-close-x">✕</button>
                 </div>
                 <div class="emep-modal-tabs">
@@ -2178,7 +2296,7 @@
                 if (e.target.checked) {
                     const baseCode = selectedCode.replace(/[A-Z]$/, '');
                     if (!discoveredReportVars[selectedCode] && !discoveredReportVars[baseCode]) {
-                        const block = document.querySelector(`${SELECTORS.progressBlock}[data-epa="${baseCode}"]`);
+                        const block = findProgressBlockByEpa(baseCode);
                         if (block && parseInt(block.getAttribute('data-total') || '0', 10) > 0) {
                             const rep = await fetchReportMetricsForBlock(block, false);
                             if (Object.keys(rep.sections).length > 0) {
@@ -2196,7 +2314,7 @@
                 btn.disabled = true;
                 btn.textContent = 'Scanning /cbme/report...';
                 const baseCode = selectedCode.replace(/[A-Z]$/, '');
-                const block = document.querySelector(`${SELECTORS.progressBlock}[data-epa="${baseCode}"]`);
+                const block = findProgressBlockByEpa(baseCode);
                 if (block) {
                     const rep = await fetchReportMetricsForBlock(block, false);
                     if (Object.keys(rep.sections).length > 0) {
@@ -2871,7 +2989,7 @@
                 }
             }
         } catch (err) {
-            console.warn('[EMEP v1.02] Hosted ruleset auto-sync failed:', err);
+            console.warn('[EMEP v1.06] Hosted ruleset auto-sync failed:', err);
         }
     }
 
@@ -2880,7 +2998,8 @@
         const cutoff = Date.now() - maxAgeMs;
         let changed = false;
         Object.keys(evalCache).forEach((k) => {
-            if (evalCache[k]?.updatedAt && evalCache[k].updatedAt < cutoff) {
+            const entry = evalCache[k];
+            if (!entry || entry.scriptVersion !== SCRIPT_VERSION || (entry.updatedAt && entry.updatedAt < cutoff)) {
                 delete evalCache[k];
                 changed = true;
             }
@@ -2888,8 +3007,27 @@
         if (changed) storageSet(CACHE_STORAGE_KEY, evalCache);
     }
 
+    function resetCachesOnVersionUpdate() {
+        const lastVer = storageGet(VERSION_STORAGE_KEY, null);
+        if (lastVer === SCRIPT_VERSION) return;
+
+        evalCache = {};
+        storageSet(CACHE_STORAGE_KEY, evalCache);
+        clearSessionReportMetricsCache();
+        try {
+            const toRemove = [];
+            for (let i = 0; i < sessionStorage.length; i++) {
+                const k = sessionStorage.key(i);
+                if (k && k.startsWith('emep_autoscan_v1_')) toRemove.push(k);
+            }
+            toRemove.forEach((k) => sessionStorage.removeItem(k));
+        } catch (_) { /* ignore */ }
+        storageSet(VERSION_STORAGE_KEY, SCRIPT_VERSION);
+    }
+
     function init() {
         syncScopeForCourse(true);
+        resetCachesOnVersionUpdate();
         programRules = sortRulesObject(programRules);
         injectStyles();
         addFloatingControls();
