@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Elentra Modified EPA Tracker (EMET)
 // @namespace    https://elentra.com/
-// @version      1.0.0
+// @version      1.01
 // @updateURL    https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra_modified_epa_progress.user.js
 // @downloadURL  https://raw.githubusercontent.com/pedstatements/emet/refs/heads/main/elentra_modified_epa_progress.user.js
 // @description  Displays program-specific modified Royal College EPA completion criteria inside Elentra's CBME Learner Dashboard popover and as color-coded badges next to X/Y (Chrome & Firefox).
@@ -607,8 +607,22 @@
                 const cur = parseInt(ratioMatch[1], 10);
                 const req = parseInt(ratioMatch[2], 10);
 
+                const listMatch = ownText.match(/from the following\s+(.+?)\s+list:/i);
+                let category = null;
+                if (listMatch) {
+                    category = `__spread__:${listMatch[1].trim()}`;
+                } else {
+                    const parentLi = li.parentElement?.closest('li');
+                    if (parentLi) {
+                        const strongs = Array.from(parentLi.querySelectorAll(':scope > strong'));
+                        const catName = strongs.length ? strongs[strongs.length - 1].textContent.trim() : '';
+                        if (catName) category = catName;
+                    }
+                }
+
                 parsed.push({
                     className: li.className || '',
+                    category,
                     text: ownText,
                     current: cur,
                     standardRequired: req
@@ -616,7 +630,6 @@
 
                 // Also contribute "Collect N different ... from the following <Category> list:"
                 // to the unified Group: <Category> total
-                const listMatch = ownText.match(/from the following\s+(.+?)\s+list:/i);
                 if (listMatch) {
                     const nestedUl = Array.from(li.children).find((el) => el.tagName === 'UL');
                     const childCount = nestedUl
@@ -655,6 +668,7 @@
             if (g.standardRequired > 1 || g.parts > 1) {
                 parsed.push({
                     className: g.className,
+                    category: `__group__:${k}`,
                     text: g.text,
                     current: g.current,
                     standardRequired: g.standardRequired
@@ -737,6 +751,7 @@
                 : (typeof rule.minAssessors === 'number' ? rule.minAssessors : minAssessorsRow.standardRequired);
             results.push({
                 label: mode === 'variety' ? 'Variety of assessors' : 'Minimum Assessors',
+                category: '__assessors__',
                 mode,
                 current: minAssessorsRow.current,
                 required: req,
@@ -770,6 +785,7 @@
 
                 results.push({
                     label: sub.label,
+                    category: matchedRow?.category || matchedRow?.reportSection || null,
                     isGroup: /^Group:/i.test(sub.label || '') || /^Group:/i.test(sub.match || ''),
                     mode,
                     current,
@@ -788,6 +804,25 @@
         const cvRows = activeCriteria.filter((r) => r.label !== 'Minimum Assessments');
         const cvMet = cvRows.filter((r) => r.met === true).length;
 
+        const assmtCurrent = assmtRow && typeof assmtRow.current === 'number' ? assmtRow.current : 0;
+        const assmtRequired = assmtRow && typeof assmtRow.required === 'number'
+            ? assmtRow.required
+            : (typeof rule.totalRequired === 'number' ? rule.totalRequired : 0);
+
+        const remByCategory = {};
+        cvRows.forEach((r, idx) => {
+            const cur = typeof r.current === 'number' ? r.current : 0;
+            const rem = Math.max(0, (r.required || 0) - cur);
+            if (rem > 0) {
+                const catKey = r.category || `__row_${idx}__`;
+                remByCategory[catKey] = (remByCategory[catKey] || 0) + rem;
+            }
+        });
+        const cvAssessmentsNeeded = Math.max(0, ...Object.values(remByCategory));
+        const rawAssmtNeeded = Math.max(0, assmtRequired - assmtCurrent);
+        const effectiveRemaining = Math.max(rawAssmtNeeded, cvAssessmentsNeeded);
+        const effectiveAssmtCompleted = Math.max(0, assmtRequired - effectiveRemaining);
+
         return {
             epaCode,
             rule,
@@ -795,10 +830,9 @@
             metCount,
             totalActive: activeCriteria.length,
             allMet,
-            assmtCurrent: assmtRow && typeof assmtRow.current === 'number' ? assmtRow.current : 0,
-            assmtRequired: assmtRow && typeof assmtRow.required === 'number'
-                ? assmtRow.required
-                : (typeof rule.totalRequired === 'number' ? rule.totalRequired : 0),
+            assmtCurrent,
+            assmtRequired,
+            effectiveAssmtCompleted,
             cvMet,
             cvTotal: cvRows.length
         };
@@ -920,6 +954,8 @@
 
             let completeCount = 0;
             let evaluatedCount = 0;
+            let stageAssmtEff = 0;
+            let stageAssmtReq = 0;
 
             blocks.forEach((block) => {
                 const baseCode = block.getAttribute('data-epa')?.toUpperCase();
@@ -927,8 +963,11 @@
                 const proxyId = block.getAttribute('data-proxy-id') || getProxyIdFromPage();
                 const dataTotal = parseInt(block.getAttribute('data-total') || '0', 10);
 
+                const fallbackAssmtReq = subCodes.reduce((s, c) => s + getRuleSummaryCounts(programRules[c]).assmtRequired, 0);
+
                 if (dataTotal === 0) {
                     evaluatedCount += 1;
+                    stageAssmtReq += fallbackAssmtReq;
                     return;
                 }
 
@@ -937,29 +976,44 @@
                     evaluatedCount += 1;
                     const assmtCur = cachedParts.reduce((s, d) => s + (d.assmtCurrent || 0), 0);
                     const assmtReq = cachedParts.reduce((s, d) => s + (d.assmtRequired || 0), 0);
+                    const effCompleted = cachedParts.reduce((s, d) => {
+                        if (typeof d.effectiveAssmtCompleted === 'number') return s + d.effectiveAssmtCompleted;
+                        return s + Math.min(d.assmtCurrent || 0, d.assmtRequired || 0);
+                    }, 0);
                     const cvMet = cachedParts.reduce((s, d) => s + (d.cvMet || 0), 0);
                     const cvTot = cachedParts.reduce((s, d) => s + (d.cvTotal || 0), 0);
+
+                    stageAssmtReq += assmtReq;
+                    stageAssmtEff += effCompleted;
+
                     if (assmtCur >= assmtReq && cvMet >= cvTot) {
                         completeCount += 1;
                     }
+                } else {
+                    // Unscanned EPAs count as 0/Y toward stage assessment total
+                    stageAssmtReq += fallbackAssmtReq;
                 }
             });
 
             const total = blocks.length;
             const pending = total - evaluatedCount;
+            const epaPct = total > 0 ? Math.round((completeCount / total) * 100) : 0;
+            const assmtPct = stageAssmtReq > 0 ? Math.round((stageAssmtEff / stageAssmtReq) * 100) : 0;
+
             let statusCls = 'emep-status-blue';
             if (evaluatedCount === 0) {
                 statusCls = 'emep-status-pending';
             } else if (pending === 0 && completeCount === total) {
                 statusCls = 'emep-status-green';
-            } else if (pending === 0 && completeCount === 0) {
+            } else if (pending === 0 && completeCount === 0 && stageAssmtEff === 0) {
                 statusCls = 'emep-status-red';
             }
 
             pill.className = `emep-stage-summary ${statusCls}`;
             pill.textContent = pending > 0
-                ? `Modified: ${completeCount}/${total} met (${pending} pending)`
-                : `Modified: ${completeCount}/${total} met`;
+                ? `Modified: ${completeCount}/${total} (${epaPct}%) · ${stageAssmtEff}/${stageAssmtReq} minimum assmt (${assmtPct}%) · ${pending} pending`
+                : `Modified: ${completeCount}/${total} (${epaPct}%) · ${stageAssmtEff}/${stageAssmtReq} minimum assmt (${assmtPct}%)`;
+            pill.title = `EPAs met: ${completeCount}/${total} (${epaPct}%) | Effective assessments complete (accounting for unfinished CVs): ${stageAssmtEff}/${stageAssmtReq} (${assmtPct}%)`;
         });
     }
 
@@ -1062,6 +1116,7 @@
                 totalActive: evaluation.totalActive,
                 assmtCurrent: evaluation.assmtCurrent,
                 assmtRequired: evaluation.assmtRequired,
+                effectiveAssmtCompleted: evaluation.effectiveAssmtCompleted,
                 cvMet: evaluation.cvMet,
                 cvTotal: evaluation.cvTotal,
                 dataTotal,
@@ -1208,6 +1263,7 @@
                     const cur = Number(cv.progress || 0);
                     rows.push({
                         className: '',
+                        category: `__spread__:${catTitle.trim()}`,
                         text: `Collect ${req} different observation(s) from the following ${catTitle} list:`,
                         current: cur,
                         standardRequired: req
@@ -1221,6 +1277,7 @@
                         const req = Number(resp.minimum_responses || 0);
                         rows.push({
                             className: '',
+                            category: catTitle.trim() || null,
                             text: `${req} ${resp.name || ''}`.trim(),
                             current: cur,
                             standardRequired: req
@@ -1239,6 +1296,7 @@
                 if (g.standardRequired > 1 || g.parts > 1) {
                     rows.push({
                         className: g.className,
+                        category: `__group__:${k}`,
                         text: g.text,
                         current: g.current,
                         standardRequired: g.standardRequired
@@ -1415,7 +1473,7 @@
             }
             return { metrics, sections: mergedSections, fromCache: false };
         } catch (err) {
-            console.warn('[EMEP v1.0.0] Report fetch failed:', err);
+            console.warn('[EMEP v1.01] Report fetch failed:', err);
             return { metrics: [], sections: {} };
         }
     }
@@ -1456,6 +1514,7 @@
                         totalActive: evaluation.totalActive,
                         assmtCurrent: evaluation.assmtCurrent,
                         assmtRequired: evaluation.assmtRequired,
+                        effectiveAssmtCompleted: evaluation.effectiveAssmtCompleted,
                         cvMet: evaluation.cvMet,
                         cvTotal: evaluation.cvTotal,
                         dataTotal,
@@ -1826,7 +1885,7 @@
         backdrop.innerHTML = `
             <div class="emep-modal" role="dialog" aria-modal="true" aria-label="Program Modified EPA Rules">
                 <div class="emep-modal-header">
-                    <span>Program Modified EPA Rules (v1.0.0)</span>
+                    <span>Program Modified EPA Rules (v1.01)</span>
                     <button type="button" class="emep-btn" id="emep-close-x">✕</button>
                 </div>
                 <div class="emep-modal-tabs">
@@ -2812,7 +2871,7 @@
                 }
             }
         } catch (err) {
-            console.warn('[EMEP v1.0.0] Hosted ruleset auto-sync failed:', err);
+            console.warn('[EMEP v1.01] Hosted ruleset auto-sync failed:', err);
         }
     }
 
